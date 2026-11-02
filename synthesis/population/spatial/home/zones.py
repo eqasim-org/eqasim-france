@@ -10,6 +10,8 @@ data we have several special cases that we need to cover:
 Based on these criteria, we can attach a random commune from the departement (which is not
 covered by IRIS) to the first case, and we can attach a random IRIS within a commune that
 has less than 200 inhabitants to the second case.
+
+If requested, the urban type is imputed here, once every household has a municipality.
 """
 
 def configure(context):
@@ -20,6 +22,9 @@ def configure(context):
     context.stage("data.spatial.population")
 
     context.config("random_seed")
+
+    if context.config("use_urban_type", False):
+        context.stage("data.spatial.urban_type")
 
 def execute(context):
     random = np.random.default_rng(context.config("random_seed"))
@@ -108,4 +113,19 @@ def execute(context):
     assert len(invalid_iris) == 0
     assert np.count_nonzero(df_households["iris_id"] == "undefined") == 0
 
-    return df_households.reset_index()[["household_id", "departement_id", "commune_id", "iris_id", "housing_type"]]
+    df_households = df_households.reset_index()
+    columns = ["household_id", "departement_id", "commune_id", "iris_id", "housing_type"]
+
+    # Impute urban type from the (possibly sampled) municipality
+    if context.config("use_urban_type"):
+        df_urban_type = context.stage("data.spatial.urban_type")[["commune_id", "urban_type"]].copy()
+
+        # Same categorical dtype on both sides so that commune_id keeps its categories after the merge
+        df_urban_type["commune_id"] = df_urban_type["commune_id"].astype(df_households["commune_id"].dtype)
+
+        df_households = pd.merge(df_households, df_urban_type, on = "commune_id", how = "left")
+        assert not np.any(df_households["urban_type"].isna())
+
+        columns.append("urban_type")
+
+    return df_households[columns]
