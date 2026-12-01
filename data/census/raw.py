@@ -12,6 +12,7 @@ def configure(context):
     context.config("census_path", "rp_2022/RP2022_indcvi.parquet")
 
     context.config("census_attributes", [])
+    context.config("home_zone_imputation", "population")
 
 COLUMNS = {
     "CANTVILLE",
@@ -35,6 +36,12 @@ COLUMNS = {
     "ACHLR"
 }
 
+# Only needed when the home zones are imputed based on the census dwellings
+DWELLING_COLUMNS = {
+    "INPER",
+    "NBPI"
+}
+
 
 def execute(context):
     df_codes = context.stage("data.spatial.codes")
@@ -42,9 +49,13 @@ def execute(context):
     requested_departements = df_codes["departement_id"].unique()
     census_attributes = { attribute["raw"] for attribute in context.config("census_attributes") }
 
+    columns = COLUMNS | census_attributes
+    if context.config("home_zone_imputation") == "dwellings":
+        columns |= DWELLING_COLUMNS
+
     with context.progress(label = "Reading census ...") as progress:
         parquet = pl.read_parquet( "{}/{}".format(context.config("data_path"), context.config("census_path")),
-                        columns=COLUMNS | census_attributes)
+                        columns=columns)
 
         parquet = parquet.cast(pl.String)
         parquet = parquet.filter(pl.col("DEPT").is_in(requested_departements))

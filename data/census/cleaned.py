@@ -19,6 +19,7 @@ def configure(context):
         context.stage("data.spatial.urban_type")
 
     context.config("census_attributes", [])
+    context.config("home_zone_imputation", "population")
 
 def execute(context):
     df = context.stage("data.census.raw")
@@ -54,6 +55,9 @@ def execute(context):
     f_undefined = df["iris_id"].str.contains("Z") | df["iris_id"].str.contains("X")
     df.loc[f_undefined, "iris_id"] = "undefined"
     df["iris_id"] = df["iris_id"].astype("category")
+
+    # The canton-ou-ville is known for everybody
+    df["canton_id"] = df["CANTVILLE"].astype("category")
 
     # Age
     df["age"] = df["AGEREV"].apply(lambda x: "0" if x == "000" else x.lstrip("0")).astype(int)
@@ -149,11 +153,7 @@ def execute(context):
     df = pd.merge(df, hts.calculate_consumption_units(df), on = "household_id")
 
     # housing 
-    df["housing_code"] = pd.to_numeric(df["TYPC"], errors = "coerce").fillna(0).astype(int)
-    df.loc[df["housing_code"].gt(2), "housing_code"] = 0
-
-    df["housing_type"] = pd.Categorical.from_codes(df["housing_code"], [
-        "collective", "single", "double"])
+    df["housing_type"] = dwelling_attributes.housing_type_from_typc(df["TYPC"])
 
     # Construction period of the building (unknown outside of ordinary dwellings)
     df["construction_period"] = dwelling_attributes.construction_period_from_achlr(df["ACHLR"])
@@ -164,7 +164,7 @@ def execute(context):
     # additional attributes
     selected_attributes = [
         "person_id", "household_id", "weight",
-        "iris_id", "commune_id", "departement_id",
+        "iris_id", "commune_id", "departement_id", "canton_id",
         "age", "sex", "couple",
         "professional_activity",
         "commute_mode", "employed", "studies",
@@ -172,6 +172,14 @@ def execute(context):
         "household_size", "consumption_units", "socioprofessional_class", "housing_type",
         "construction_period"
     ]
+
+    if context.config("home_zone_imputation") == "dwellings":
+        # Attributes that are matched with the census dwellings
+        df["household_size_class"] = dwelling_attributes.household_size_class_from_inper(df["INPER"])
+        df["rooms_class"] = dwelling_attributes.rooms_class_from_nbpi(df["NBPI"])
+        df["number_of_cars_class"] = dwelling_attributes.number_of_cars_class_from_voit(df["VOIT"])
+
+        selected_attributes += ["household_size_class", "rooms_class", "number_of_cars_class"]
 
     for attribute in context.config("census_attributes"):
         if attribute["name"] in selected_attributes:

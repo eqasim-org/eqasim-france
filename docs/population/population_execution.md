@@ -336,6 +336,45 @@ The default model finds viable locations by secondary activity type such that th
 
 This model (with weights being based on location density) can be activated by setting the `chain_solver` to `force_model`.
 
+### Imputing home zones based on census dwellings
+
+The census does not provide the home zone of all households. Two cases need to be distinguished:
+
+- For households that live in a municipality which is not covered by IRIS, the municipality is not known, only the department and the canton (*canton-ou-ville*).
+- For households that live in an IRIS with less than 200 inhabitants, only the municipality is known.
+
+By default, the pipeline draws a municipality without IRIS from the whole department of the household in the first case, and an IRIS with less than 200 inhabitants from the municipality in the second case. In both cases, the zones are weighted by their population.
+
+Alternatively, the zones can be imputed based on the census dwellings (*Logements ordinaires*). In contrast to the individuals, the dwellings are located by IRIS, including those with less than 200 inhabitants, and by municipality if it is not covered by IRIS. To use this approach, two additional data sets need to be made available (see [Gathering the data](population_data.md)), and the option needs to be activated:
+
+```yaml
+config:
+  home_zone_imputation: dwellings # default is population
+```
+
+The process works as follows:
+
+- In the first case, the candidates are the municipalities without IRIS of the canton of the household, and no longer of the whole department. The department is only used if the canton is not found in the geographic reference table.
+- In the second case, the candidates are the IRIS with less than 200 inhabitants of the municipality, as before.
+- The candidates are weighted by their number of main residences (using the dwelling weights) that have the same attributes as the household. Hence, a household living in a detached house from the 1970s is located in a zone proportionally to the number of such houses.
+
+The following attributes of the household and its dwelling are available in both data sets: `housing_type`, `construction_period`, `household_size_class`, `rooms_class`, and `number_of_cars_class`. As combining many attributes leads to few or no observed dwellings among the candidates, the attributes are defined in levels. The first level for which a minimum number of dwellings is observed among the candidates is used. The levels and the minimum can be configured, the following values are the default:
+
+```yaml
+config:
+  home_zone_imputation_levels:
+    - [housing_type, construction_period, household_size_class, rooms_class]
+    - [housing_type, construction_period, household_size_class]
+    - [housing_type, construction_period]
+    - [housing_type]
+    - [] # all main residences
+  home_zone_imputation_minimum_observations: 10
+```
+
+If none of the levels is applicable, the candidates are weighted by their population, as in the default approach. This is also the case for persons that are not living in an ordinary dwelling, as they are not covered by the census dwellings. The pipeline reports how many households are imputed on each level, and how the resulting number of households per zone compares to the number of main residences.
+
+**Attention**: This process is a statistical matching between two independent and anonymized data sets. They do not share any identifier, and no individual household is linked to an individual dwelling: a household is only located where dwellings of the same kind are frequent.
+
 ### Matching home locations by housing type
 
 By default, the home allocation algorithm gathers all persons that are supposed to live in municipality *M* and then finds all housing units inside this municipality *M*. Each person is then assigned a randomly drawn housing unit. Note that one housing unit represents one appartment or individual home, each building can have multiple units.
