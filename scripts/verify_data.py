@@ -59,6 +59,11 @@ report.register(
 )
 
 report.register(
+    "Census dwellings (RP 2022), optional for home_zone_imputation = dwellings",
+    "https://www.insee.fr/fr/statistiques/fichier/8647099/RP2022_logemt.parquet"
+)
+
+report.register(
     "Population totals (RP 2022)",
     "https://www.insee.fr/fr/statistiques/fichier/8647014/base-ic-evol-struct-pop-2022_csv.zip"
 )
@@ -113,6 +118,11 @@ report.register(
 report.register(
     "Zoning registry (2024)",
     "https://www.insee.fr/fr/statistiques/fichier/7708995/reference_IRIS_geo2024.zip"
+)
+
+report.register(
+    "Cantons (2024), optional for home_zone_imputation = dwellings",
+    "https://www.insee.fr/fr/statistiques/fichier/7671844/table-appartenance-geo-communes-2024.zip"
 )
 
 report.register(
