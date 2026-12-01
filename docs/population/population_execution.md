@@ -359,6 +359,38 @@ This process covers some edge cases:
 
 **Attention**: This process does not ensure that in a building with one housing unit there is really only one household assigned. The opposite is true: With a high probability we make sure that a household that, according to the census, should live in a single home is assigned to a single home building!
 
+### Matching home locations by construction period
+
+The census also describes when the building of each household has been completed (variable `ACHLR`), and BD TOPO provides the date at which a building has appeared (attribute `date_d_apparition`). Both can be used to assign households to buildings of the corresponding construction period:
+
+```yaml
+config:
+  use_construction_period: true # default is false
+  construction_period_tolerance: 1 # default
+```
+
+The construction periods are those of the census: before 1919, 1919 to 1945, 1946 to 1970, 1971 to 1990, 1991 to 2005, 2006 to 2019, and 2020 or later. The matching is applied after the processes described above, and it can be combined with `use_housing_type`:
+
+- We perform the random assignment of home locations as before, including the matching by housing type if it is activated.
+- For every construction period, we then override the home locations of the respective households by drawing from the location candidates of the same period, weighted as before.
+- If `use_housing_type` is activated, the households are first drawn from the candidates that have the same construction period *and* the same housing type (1, 2, or 3+ housing units).
+
+If no candidate is available in the zone of the household, the following fallbacks are applied in this order:
+
+1. Candidates of the same construction period, whatever their housing type (only relevant in combination with `use_housing_type`).
+2. Candidates of an adjacent construction period (for instance, 1919 to 1945 and 1971 to 1990 for a household living in a building from 1946 to 1970), first with the same housing type, then whatever their housing type. The option `construction_period_tolerance` defines how many periods before and after are examined, the closest ones first. The fallback is deactivated by setting the option to `0`.
+3. The home location from the first step is kept.
+
+The pipeline reports how many households have been assigned on each of these levels. The following edge cases should be considered:
+
+- The construction dates in BD TOPO are incomplete, and the coverage varies between departments. The share of residential buildings without a date is reported when loading the data. These buildings are not removed: they remain candidates in the first step of the process, hence for the households that fall back to it.
+- Persons that are not living in an ordinary dwelling have no construction period in the census. Their home location from the first step is kept.
+- The date in BD TOPO refers to the building, while the census refers to the dwelling and is declared by the inhabitants. The two sources do not always agree, especially for old buildings, for which the date is often approximate.
+- Homes that are generated at the centroid of zones without any building have no construction period.
+- The option is not available with `home_location_source: tiles`, as no building information is known in that case.
+
+When the option is activated, the `construction_period` of the census is written out as an attribute of the households.
+
 ### Writing location identifiers to the output
 
 By default, we don't write out identifiers of locations as it bloats up the output. However, sometimes, for instance if one wants to match persons living or working at exactly the same location, it is convenient to work with thos identifiers rather than with geographic coordinates.

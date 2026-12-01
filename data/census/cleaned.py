@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import data.hts.hts as hts
+import data.census.dwelling_attributes as dwelling_attributes
 
 """
 This stage cleans the French population census:
@@ -154,6 +155,12 @@ def execute(context):
     df["housing_type"] = pd.Categorical.from_codes(df["housing_code"], [
         "collective", "single", "double"])
 
+    # Construction period of the building (unknown outside of ordinary dwellings)
+    df["construction_period"] = dwelling_attributes.construction_period_from_achlr(df["ACHLR"])
+
+    # ... which is a dwelling attribute, so it is the same for all household members
+    assert len(df[["household_id", "construction_period"]].drop_duplicates()) == df["household_id"].nunique()
+
     # additional attributes
     selected_attributes = [
         "person_id", "household_id", "weight",
@@ -162,7 +169,8 @@ def execute(context):
         "professional_activity",
         "commute_mode", "employed", "studies",
         "number_of_cars", "number_of_motorcycles", "number_of_vehicles", "use_motorcycle",
-        "household_size", "consumption_units", "socioprofessional_class", "housing_type"
+        "household_size", "consumption_units", "socioprofessional_class", "housing_type",
+        "construction_period"
     ]
 
     for attribute in context.config("census_attributes"):

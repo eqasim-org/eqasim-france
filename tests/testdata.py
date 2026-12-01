@@ -685,6 +685,15 @@ def create(output_path):
     print("Hash", "df_persons", pd.util.hash_pandas_object(df_persons, index = True).sum())
     assert pd.util.hash_pandas_object(df_persons, index = True).sum() == 7247169812493478674
 
+    # Construction period of the dwelling, which is the same for all household members.
+    # It is drawn from a separate random stream to keep the fixtures above constant.
+    random_dwellings = np.random.default_rng(9521)
+
+    df_persons["ACHLR"] = np.repeat(random_dwellings.choice(
+        ["1", "2", "3", "4", "5", "6", "7", "Z"], CENSUS_HOUSEHOLDS,
+        p = [0.1, 0.1, 0.3, 0.25, 0.1, 0.05, 0.02, 0.08]
+    ), CENSUS_HOUSEHOLD_MEMBERS)
+
     df_persons.to_parquet("%s/rp_2022/RP2022_indcvi.parquet" % output_path)
 
     # Data set: commute flows
@@ -760,6 +769,18 @@ def create(output_path):
 
     print("Hash", "df_bdtopo", pd.util.hash_pandas_object(df_bdtopo, index = True).sum())
     assert pd.util.hash_pandas_object(df_bdtopo, index = True).sum() == 11745417358469153345
+
+    # Construction dates of the buildings, some of which are not known. They are
+    # drawn from a separate random stream to keep the fixtures above constant.
+    random_dates = np.random.default_rng(6143)
+
+    construction_years = random_dates.choice(
+        [1850, 1930, 1960, 1980, 2000, 2010, 2021], observations,
+        p = [0.1, 0.1, 0.3, 0.3, 0.1, 0.07, 0.03])
+
+    df_bdtopo["date_d_apparition"] = pd.to_datetime(
+        pd.Series(construction_years, index = df_bdtopo.index).astype(str) + "-01-01")
+    df_bdtopo.loc[random_dates.random(observations) < 0.1, "date_d_apparition"] = pd.NaT
 
     os.mkdir("{}/bdtopo_idf".format(output_path))
     df_bdtopo.to_file("{}/bdtopo_idf/content.gpkg".format(output_path), layer = "batiment")

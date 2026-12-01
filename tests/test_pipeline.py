@@ -1,6 +1,8 @@
 import synpp
 import os
 import pandas as pd
+import numpy as np
+import pytest
 
 def run_population(data_path, tmpdir, hts, update = {}, stages = []):
     cache_path = str(tmpdir.mkdir("cache"))
@@ -145,3 +147,96 @@ def test_housing_type(data_path, tmpdir):
 
     df = pd.read_csv("%s/ile_de_france_households.csv" % output_path, sep = ";", nrows = 2)
     assert "housing_type" in df
+
+def test_construction_period(data_path, tmpdir):
+    output_path = run_population(data_path, tmpdir, "entd", { 
+        "use_construction_period": True
+    })["output_path"]
+
+    df = pd.read_csv("%s/ile_de_france_households.csv" % output_path, sep = ";", nrows = 2)
+    assert "construction_period" in df
+
+def run_home_locations(data_path, cache_path, update = {}):
+    config = dict(
+        data_path = data_path, regions = [10, 11], sampling_rate = 1.0,
+        random_seed = 1000, processes = 1
+    )
+    config.update(update)
+
+    df_homes, df_households, df_locations = synpp.run([
+        dict(descriptor = "synthesis.population.spatial.home.locations"),
+        dict(descriptor = "synthesis.population.spatial.home.zones"),
+        dict(descriptor = "synthesis.locations.home.locations"),
+    ], config, working_directory = cache_path)
+
+    housing = df_locations["housing"]
+    df_locations = df_locations.assign(housing_type = "none")
+    df_locations.loc[housing == 1, "housing_type"] = "single"
+    df_locations.loc[housing == 2, "housing_type"] = "double"
+    df_locations.loc[housing >= 3, "housing_type"] = "collective"
+
+    # Attach the attributes of the selected location to each household
+    df = pd.merge(df_households, df_homes[["household_id", "location_id"]], on = "household_id")
+    assert len(df) == len(df_households)
+
+    df = pd.merge(df, df_locations[["location_id", "construction_period", "housing_type"]].rename(columns = {
+        "construction_period": "location_construction_period", "housing_type": "location_housing_type"
+    }), on = "location_id")
+    assert len(df) == len(df_households)
+
+    for column in ("iris_id", "construction_period", "housing_type"):
+        df[column] = df[column].astype(str)
+        df_locations[column] = df_locations[column].astype(str)
+
+    df["matches_period"] = df["construction_period"] == df["location_construction_period"]
+    df["matches_housing_type"] = df["housing_type"] == df["location_housing_type"]
+
+    # Find out for which households a matching location is available
+    available = set(zip(df_locations["iris_id"], df_locations["construction_period"]))
+    df["has_period"] = [
+        key in available for key in zip(df["iris_id"], df["construction_period"])]
+
+    available = set(zip(df_locations["iris_id"], df_locations["construction_period"], df_locations["housing_type"]))
+    df["has_period_and_housing_type"] = [
+        key in available for key in zip(df["iris_id"], df["construction_period"], df["housing_type"])]
+
+    return df[df["construction_period"] != "unknown"]
+
+def test_construction_period_matching(data_path, tmpdir):
+    cache_path = str(tmpdir.mkdir("cache"))
+
+    df_reference = run_home_locations(data_path, cache_path)
+    assert np.count_nonzero(df_reference["has_period"]) > 20
+
+    # Without housing type: if a location of the same construction period is
+    # available in the zone, the household must obtain one of them
+    df = run_home_locations(data_path, cache_path, { "use_construction_period": True })
+
+    assert df.loc[df["has_period"], "matches_period"].all()
+    assert df["matches_period"].mean() > df_reference["matches_period"].mean()
+
+    # With housing type: same as above, but the selected location has the same
+    # housing type as well if such a location is available in the zone
+    df = run_home_locations(data_path, cache_path, {
+        "use_construction_period": True, "use_housing_type": True
+    })
+
+    assert np.count_nonzero(df["has_period_and_housing_type"]) > 10
+
+    assert df.loc[df["has_period"], "matches_period"].all()
+    assert df.loc[df["has_period_and_housing_type"], "matches_housing_type"].all()
+    assert df["matches_period"].mean() > df_reference["matches_period"].mean()
+
+def test_construction_period_requires_buildings():
+    import synthesis.population.spatial.home.locations as stage
+
+    class Context:
+        def config(self, option):
+            return {
+                "use_construction_period": True, "construction_period_tolerance": 1,
+                "home_location_source": "tiles"
+            }[option]
+
+    # The tiles do not provide any information on the buildings
+    with pytest.raises(RuntimeError, match = "construction period"):
+        stage.validate(Context())

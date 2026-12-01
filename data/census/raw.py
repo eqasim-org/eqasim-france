@@ -31,7 +31,8 @@ COLUMNS = {
     "TRANS",
     "VOIT",
     "DEROU",
-    "TYPC"
+    "TYPC",
+    "ACHLR"
 }
 
 
