@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import geopandas as gpd
+import data.census.dwelling_attributes as dwelling_attributes
 
 """
 This stage provides a list of home places that serve as potential locations for
@@ -58,6 +59,12 @@ def execute(context):
 
         df_added = gpd.GeoDataFrame(pd.DataFrame.from_records(df_added), crs = df_addresses.crs)
         df_added["fake"] = True
+
+        if "construction_period" in df_addresses:
+            # No building information is available for the added homes
+            df_added["construction_period"] = dwelling_attributes.UNKNOWN_CONSTRUCTION_PERIOD
+            df_added["construction_period"] = df_added["construction_period"].astype(
+                df_addresses["construction_period"].dtype)
 
         df_addresses = pd.concat([df_addresses, df_added])
 

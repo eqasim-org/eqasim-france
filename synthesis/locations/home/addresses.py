@@ -34,7 +34,7 @@ def execute(context):
 
     if context.config("home_location_source") == "buildings":
         df_addresses = pd.DataFrame({
-            "building_id": [], "housing": [], "geometry": []
+            "building_id": [], "housing": [], "construction_period": [], "geometry": []
         })
 
     else: # addresses
@@ -43,21 +43,24 @@ def execute(context):
         print("Number of addresses:", + len(df_addresses))
 
         # Buffer buildings to capture adresses in their vicinity
-        df_buffer = df_buildings[["building_id", "housing", "geometry"]].copy()
+        df_buffer = df_buildings[["building_id", "housing", "construction_period", "geometry"]].copy()
         df_buffer["geometry"] = df_buffer.buffer(context.config("home_address_buffer"))
 
         # Find close-by addresses
         df_addresses = gpd.sjoin(df_addresses, df_buffer, predicate = "within")[[
-            "building_id", "housing", "geometry"]]
+            "building_id", "housing", "construction_period", "geometry"]]
     
     # Create missing addresses by using centroids
     df_missing = df_buildings[~df_buildings["building_id"].isin(df_addresses["building_id"])].copy()
     df_missing["geometry"] = df_missing["geometry"].centroid
-    df_missing = df_missing[["building_id", "housing", "geometry"]]
+    df_missing = df_missing[["building_id", "housing", "construction_period", "geometry"]]
 
     # Put together matched and missing addresses
     df_addresses = pd.concat([df_addresses, df_missing])
     df_addresses = gpd.GeoDataFrame(df_addresses, crs = df_buildings.crs)
+
+    df_addresses["construction_period"] = df_addresses["construction_period"].astype(
+        df_buildings["construction_period"].dtype)
 
     # Obtain weights for all addresses
     if context.config("home_location_weight") == "housing":
@@ -67,7 +70,7 @@ def execute(context):
     else:
         df_addresses["weight"] = 1.0
     
-    return df_addresses[["building_id", "housing", "weight", "geometry"]]
+    return df_addresses[["building_id", "housing", "construction_period", "weight", "geometry"]]
 
 def validate(context):
     assert context.config("home_location_source") in ("addresses", "buildings","tiles")
