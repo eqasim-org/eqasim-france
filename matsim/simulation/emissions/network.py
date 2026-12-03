@@ -1,3 +1,16 @@
+"""
+Exports the pollutant emissions of the cut scenario per network link and time
+bin, with eqasim-java's `RunExportEmissionsNetwork`.
+
+The tool runs on the cut scenario after `matsim.simulation.emissions.events`,
+for the pollutants `emissions_polutants` and time bins of
+`emissions_time_bin_size` seconds.
+
+Output: the file name `emissions_network.shp`. The shapefile (and its other files)
+is written by eqasim-java in the MATSim output folder of the cut scenario,
+`<output_path>/<cutter.name>/simulation_output`, not in the stage cache directory.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 import matsim.runtime.eqasim as eqasim
 

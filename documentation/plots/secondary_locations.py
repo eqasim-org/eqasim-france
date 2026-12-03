@@ -1,3 +1,16 @@
+"""
+Plots the distance distributions used to place the secondary activities and compares
+the resulting trip distances with the HTS, for the research paper.
+
+Output: nothing is returned. Writes to the stage cache folder:
+- `input_distributions.pdf`: for each mode, the mean HTS trip distance per travel time
+  class, as given by `synthesis.population.spatial.secondary.distance_distributions`,
+  with the 10 % to 90 % range for car and public transport;
+- `distance_distributions.pdf`: cumulative distribution of the euclidean trip
+  distance for car and for bicycle (or walking if there is no bicycle data), HTS
+  against synthetic (mean and min-max range from `analysis.synthesis.mode_distances`).
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.ticker as tck

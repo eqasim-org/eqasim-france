@@ -1,9 +1,23 @@
-import pandas as pd
+"""
+Loads the 2012 survey on motorised two-wheelers (2RM) and counts the motorcycles by
+driver and vehicle characteristics, for sampling the motorcycle fleet.
 
+Reads `2rm-detail-diffusion.csv` in `2rm_path`, published by the SDES on
+statistiques.developpement-durable.gouv.fr. Vehicles with an annual mileage
+(`KMANNUEL`) of 1 or less, off-road vehicles and vehicles aged 30 years or more are
+removed. Unknown engine types are set to two-stroke up to 50 cc and to four-stroke
+above.
+
+Output: a tuple of two elements:
+
+- a DataFrame of weighted counts, one row per combination of `AGECAT` (driver age
+  class, for instance `18_25`), `SEXE` (`male` or `female`), `PFCAT` (engine size
+  class, for instance `50_125cc`), `AGEVEHICULE` (vehicle age) and `MOTEUR` (`2S`,
+  `4S` or `Electric`), with the sum of the vehicle weights in `POIDSVEHICULE`;
+- a dict with the `bins` and `labels` of the driver age classes.
 """
-This stage loads the raw data of 2rm 2012 survey
-https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/2rm-detail-diffusion.csv
-"""
+
+import pandas as pd
 
 def configure(context):
     context.config("data_path")

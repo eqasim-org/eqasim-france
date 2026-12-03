@@ -1,11 +1,23 @@
+"""
+Loads the commuting flows of the French census, for work (MOBPRO) and for education
+(MOBSCO), between the municipalities of the study area.
+
+Reads the Parquet files `od_pro_path` and `od_sco_path` and keeps the records whose
+origin (municipality `COMMUNE` or district `ARM`) and destination are in the study
+area.
+
+Output: a tuple of two DataFrames of raw census records, one row per record:
+
+- work flows, with columns `COMMUNE`, `ARM`, `TRANS`, `IPONDI` and `DCLT`;
+- education flows, with columns `COMMUNE`, `ARM`, `IPONDI`, `DCETUF` and
+  `AGEREV10`.
+"""
+
 import pandas as pd
 import os
 import zipfile
 import pyarrow as pa
 import polars as pl
-"""
-Loads raw OD data from French census data.
-"""
 
 def configure(context):
     context.stage("data.spatial.codes")

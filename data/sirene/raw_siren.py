@@ -1,9 +1,15 @@
+"""
+Loads the legal units (SIREN) of the SIRENE enterprise registry that own at least
+one establishment of `data.sirene.raw_siret`.
+
+Reads the Parquet stock file of legal units `siren_path`.
+
+Output: a DataFrame of legal units, one row per legal unit, with columns `siren` and
+`categorieJuridiqueUniteLegale` (legal category).
+"""
+
 import os
 import polars as pl
-
-"""
-This stage loads the raw data from the French enterprise registry.
-"""
 
 
 def configure(context):

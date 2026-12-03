@@ -1,3 +1,20 @@
+"""
+Computes the weighted marginal distributions of the HTS persons and households, used
+as reference for the synthetic population.
+
+Household attributes are joined to the persons. Marginals include the total, each
+person and household attribute of `analysis.marginals` (age class, sex, employment,
+studies, driving license, public transport subscription, household size class, number
+of vehicles and of bicycles classes), their pairwise crossings, and the department
+alone or crossed with the person attributes (person level) or the household attributes
+(household level).
+
+Output: a dict with keys `person` and `household`. Each value is a dict that maps a
+marginal (tuple of column names, empty for the total) to a DataFrame with one row per
+combination of values, the marginal columns and `weight` (weighted number of persons
+or households). The total marginal has columns `total` and `weight`.
+"""
+
 import analysis.statistics as stats
 import analysis.marginals as marginals
 import pandas as pd

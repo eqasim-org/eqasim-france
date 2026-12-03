@@ -1,10 +1,21 @@
+"""
+Filters out the ENTD persons who live or travel outside of the study area, and keeps
+the columns used by the rest of the pipeline.
+
+If `filter_hts` is set, only the persons living in the requested départements are
+kept, without those having a trip that starts or ends outside of them; the
+households and trips are then reduced to the remaining persons. The result is
+checked with `data.hts.hts.check`.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the
+standard HTS columns defined in `data.hts.hts`, plus `urban_type` and
+`income_class` for households, `weekday` for persons and `routed_distance` (in
+meters) for trips. The persons not surveyed for trips are still included, with
+`number_of_trips = -1`.
+"""
+
 import data.hts.hts as hts
 import numpy as np
-
-"""
-This stage filters out ENTD observations which live or work outside of
-Île-de-France.
-"""
 
 def configure(context):
     context.stage("data.hts.entd.cleaned")

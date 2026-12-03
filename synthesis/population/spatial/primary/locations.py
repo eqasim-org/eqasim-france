@@ -1,3 +1,23 @@
+"""
+Assigns the sampled work and education places to the persons who need one, so
+that the distance from home is close to their commute distance.
+
+Within each home municipality, the persons are processed one after the other:
+each one gets, among the remaining candidates of the municipality, the place
+whose straight-line distance from home is closest to the commute distance of the
+person. Persons without commute distance (younger than `matching_minimum_age`,
+thus without HTS match) get the first remaining candidate. Unless
+`education_location_source` is `bpe`, the education places are assigned
+separately for each `age_range`.
+
+Output: a tuple of two GeoDataFrames, with one row per person with a location
+and columns `person_id`, `commune_id` (municipality of the place),
+`location_id` and `geometry`:
+
+- the work locations;
+- the education locations.
+"""
+
 import numpy as np
 import pandas as pd
 import geopandas as gpd

@@ -1,3 +1,25 @@
+"""
+Copies the figures and tables of the research paper into `paper_path`.
+
+Output: nothing is returned. Copies these files from the cache folders of the
+documentation stages to `paper_path`, under the following names:
+- `hts_comparison_distance.pdf` and `hts_comparison_age.pdf` from
+  `documentation.plots.data.hts_comparison`;
+- `monte_carlo.pdf` and `monte_carlo_table.tex` from `documentation.plots.monte_carlo`;
+- `income_distributions.pdf` from `documentation.plots.income`;
+- `socdem_comparison_persons.pdf` and `socdem_comparison_households.pdf` from
+  `documentation.plots.sociodemographics.general`;
+- `socdem_spatial_comparison.pdf` from `documentation.plots.sociodemographics.local`;
+- `activity_chain_comparison.pdf` from `documentation.plots.sociodemographics.chains`;
+- `commute_flow_bars.pdf` and `commute_flow_boxplot.pdf` from
+  `documentation.plots.commute_flow`;
+- `commute_distance_cdf.pdf` from `documentation.plots.commute_distance`;
+- `secloc_distributions.pdf` and `secloc_output.pdf` from
+  `documentation.plots.secondary_locations`;
+- `income.geojson` from `documentation.shapes`;
+- `info.tex` from `documentation.info.tex`.
+"""
+
 import shutil
 
 def configure(context):

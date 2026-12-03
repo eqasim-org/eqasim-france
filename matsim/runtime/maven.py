@@ -1,3 +1,12 @@
+"""
+Runs Maven, for the stages that build the Java tools of the pipeline.
+
+The module declares the options `maven_binary`, `maven_skip_tests` (build without
+running the tests) and `maven_local_cache` (put the Maven repository in the cache
+directory of the stage), as well as those of `matsim.runtime.java`, and checks that Java
+and Maven are installed.
+"""
+
 import subprocess as sp
 import os, shutil, re
 

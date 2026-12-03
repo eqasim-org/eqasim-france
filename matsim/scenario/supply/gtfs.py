@@ -1,3 +1,17 @@
+"""
+Converts the cleaned GTFS data into a MATSim transit schedule and transit
+vehicles with pt2matsim.
+
+pt2matsim's `Gtfs2TransitScheduleWithParameters` keeps the services of the day
+`gtfs_date` (by default the day with the most services) and writes the
+coordinates in `crs`.
+
+Output: a dict of file names, written in the stage cache directory:
+- `schedule_path`: `transit_schedule.xml.gz`, the transit schedule (not yet
+  mapped onto the road network);
+- `vehicles_path`: `transit_vehicles.xml.gz`, the transit vehicles.
+"""
+
 import os.path
 
 import matsim.runtime.pt2matsim as pt2matsim

@@ -1,3 +1,16 @@
+"""
+Writes the MATSim facilities file, with one facility per home, work, education
+and secondary location.
+
+Home facilities have the identifier `home_<household_id>` and the activity
+`home`. Work and education facilities are the primary locations assigned to
+persons (each location written once), with the activity `work` or `education`.
+Secondary facilities get the activities `shop`, `leisure` and `other` that they
+offer (`offers_*` columns). The file declares the CRS of the home locations.
+
+Output: the file name `facilities.xml.gz`, written in the stage cache directory.
+"""
+
 import io, gzip
 
 import numpy as np

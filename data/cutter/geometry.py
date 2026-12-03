@@ -1,3 +1,13 @@
+"""
+Loads the geometry of the area to which the scenario is cut.
+
+Reads the file `cutter.file` in the folder `cutter.path` of `data_path` (GeoJSON by
+default) and fails if it has no geometry column or an empty geometry.
+
+Output: a GeoDataFrame with the features of the file (attributes and geometry),
+projected to `crs`.
+"""
+
 import os
 import geopandas as gpd
 

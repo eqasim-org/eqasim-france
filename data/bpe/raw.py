@@ -1,10 +1,18 @@
+"""
+Loads the raw records of the permanent database of facilities (BPE, Base permanente
+des équipements, INSEE) for the requested departments.
+
+Reads the Parquet file `bpe_path` and keeps the facilities whose department (`DEP`)
+is requested.
+
+Output: a DataFrame of raw BPE records, one row per facility, with the BPE columns
+`CAPACITE`, `DCIRIS`, `LAMBERT_X`, `LAMBERT_Y`, `EPSG`, `TYPEQU`, `DEPCOM` and `DEP`.
+"""
+
 import pandas as pd
 import os
 import zipfile
 import polars as pl
-"""
-This stage loads the raw data from the French service registry.
-"""
 
 def configure(context):
     context.config("data_path")

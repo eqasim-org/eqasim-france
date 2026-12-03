@@ -1,16 +1,18 @@
+"""
+Extracts the road and rail network of the study area from the OpenStreetMap data.
+
+Reads the `.osm.pbf` (and `.osm.xml`) files of `osm_path`. The ways tagged `highway`
+or `railway` that intersect the municipalities of the study area are kept with the
+nodes they reference, and the content of all files is merged into a single file.
+
+Output: the file name `output.osm.gz`, the filtered OSM data written in the stage
+cache directory.
+"""
+
 import os, os.path
 import shapely.geometry as sgeo
 import glob
 import osmium
-
-"""
-This stage reads OpenStreetMap data in PBF format. The source files are 
-looked up in "{data_path}/{osm_path}/*.osm.pbf". Then, they are processed:
-
-- Only highways and railways are kept in the data.
-- The individual data sources are merged together.
-- They are cut based on requested region or department.
-"""
 
 def configure(context):
     context.config("data_path")

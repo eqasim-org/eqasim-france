@@ -1,3 +1,16 @@
+"""
+Counts the persons of one sampled census population per stratum, for the Monte Carlo
+analysis of the sampling error.
+
+The population is the one of `synthesis.population.sampled` for the given
+`random_seed`. Strata are defined by `MARGINALS` in this module: age class, sex,
+employment, studies, socioprofessional class, and age class crossed with employment.
+
+Output: a dict that maps each marginal (tuple of column names) to a DataFrame with one
+row per combination of values, the marginal columns and `weight` (unweighted number of
+sampled persons).
+"""
+
 import numpy as np
 import pandas as pd
 

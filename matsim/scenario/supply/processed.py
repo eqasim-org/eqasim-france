@@ -1,3 +1,16 @@
+"""
+Maps the transit schedule onto the road network with pt2matsim, producing the
+multimodal network of the simulation.
+
+pt2matsim's `PublicTransitMapper` runs with `processes` threads and keeps the
+`car`, `car_passenger` and `truck` modes when it cleans the network. The street
+network without transit links is also written to `road_network.xml.gz`.
+
+Output: a dict of file names, written in the stage cache directory:
+- `network_path`: `network.xml.gz`, the network including the transit links;
+- `schedule_path`: `schedule.xml.gz`, the transit schedule mapped onto it.
+"""
+
 import os.path
 
 import matsim.runtime.pt2matsim as pt2matsim

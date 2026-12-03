@@ -1,10 +1,25 @@
+"""
+Cleans the census commuting flows into aggregated flows between municipalities, for
+work and for education.
+
+Origins in Paris, Lyon and Marseille use the district code. Work flows are
+classified by commute mode (`TRANS` code 4, motorised two-wheelers, is counted as
+`car`) and education flows by age range; flows are summed by origin, destination
+and class, and only positive flows are kept. Fails if a municipality is not in the
+study area.
+
+Output: a tuple of two DataFrames, one row per flow:
+
+- work flows, with columns `origin_id`, `destination_id`, `commute_mode`
+  (`no transport`, `walk`, `bike`, `car` or `pt`) and `weight` (number of
+  commuters);
+- education flows, with columns `origin_id`, `destination_id`, `age_range`
+  (`primary_school`, `middle_school`, `high_school` or `higher_education`) and
+  `weight` (number of students).
+"""
+
 import pandas as pd
 import numpy as np
-
-"""
-Cleans OD data to arrive at OD flows between municipalities for work
-and education.
-"""
 
 def configure(context):
     context.stage("data.od.raw")

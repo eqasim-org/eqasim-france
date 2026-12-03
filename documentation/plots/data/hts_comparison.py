@@ -1,3 +1,15 @@
+"""
+Plots the comparison of the EGT and the ENTD computed by `data.hts.comparison`, for the
+research paper.
+
+Output: nothing is returned. Writes to the stage cache folder:
+- `distance_distribution.pdf`: weighted number of trips per 1 km distance class, the
+  last one for 9 km and more (labelled `≥10 km` on the figure), with routed distances
+  for the ENTD and euclidean ones for the EGT;
+- `age_distribution.pdf`: weighted number of persons per age class in the census, the
+  ENTD and the EGT.
+"""
+
 import numpy as np
 import pandas as pd
 

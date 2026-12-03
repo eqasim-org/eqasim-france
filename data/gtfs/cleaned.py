@@ -1,10 +1,19 @@
+"""
+Reads the GTFS public transport schedules, cuts them to the study area and merges
+them into a single feed.
+
+Every `.zip` file of `gtfs_path` is read as a feed. Only the stops of the stations
+located inside the municipalities of the study area are kept, with the stop times,
+transfers, pathways, trips and frequencies that refer to them; trips left with fewer
+than two stop times are removed. The feeds are then merged, renaming the
+identifiers that collide.
+
+Output: the file name `gtfs.zip`, the merged GTFS feed written in the stage cache
+directory.
+"""
+
 import data.gtfs.utils as gtfs
 import os, pathlib
-
-"""
-This file reads GTFS schedules, cuts them to the scenario area (defined by the
-selected regions and departments) and merges them together.
-"""
 
 def configure(context):
     context.config("data_path")

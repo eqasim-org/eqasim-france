@@ -1,15 +1,21 @@
+"""
+Provides the candidate work locations, from the establishments of the SIRENE
+enterprise database.
+
+Each establishment is weighted by the minimum number of employees of its size
+class (1 when the class is `00` or unknown). Municipalities without any
+establishment get a fake work place at their centroid, with a weight of 1, to
+be in line with the INSEE commuting (OD) data.
+
+Output: a GeoDataFrame of work locations, one row per establishment, with
+columns `location_id` (`work_` followed by a number), `commune_id`, `employees`
+(weight), `fake` (true for the centroid locations) and `geometry`.
+"""
+
 import pandas as pd
 import tqdm
 import numpy as np
 import geopandas as gpd
-
-"""
-This stage provides a list of work places that serve as potential locations for
-work activities. It is derived from the SIRENE enterprise database.
-
-Municipalities which do not have any registered enterprise receive a fake work
-place at their centroid to be in line with INSEE OD data.
-"""
 
 def configure(context):
     context.stage("data.sirene.localized")

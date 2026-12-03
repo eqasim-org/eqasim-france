@@ -1,3 +1,16 @@
+"""
+Loads the urban unit status (unité urbaine, INSEE) of the municipalities of the
+study area.
+
+Reads the sheet `Composition_communale` of the file in the archive
+`urban_type_path`. As this file only lists Paris, Lyon and Marseille as a whole,
+their status is copied to each of their districts.
+
+Output: a DataFrame of urban types, one row per municipality, with columns
+`commune_id` and `urban_type` (`central_city`, `suburb`, `isolated_city` or
+`none`).
+"""
+
 import pandas as pd
 import os
 import zipfile

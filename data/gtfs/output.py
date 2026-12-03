@@ -1,8 +1,14 @@
-import shutil
+"""
+Writes the consolidated GTFS feed of `data.gtfs.cleaned` to the output folder.
 
+Output files, written to `output_path` with the `output_prefix` prefix:
+
+- `gtfs.zip`: the GTFS feed cut to the study area and merged.
+
+The stage returns nothing.
 """
-Writes out the consolidated GTFS feed
-"""
+
+import shutil
 
 def configure(context):
     context.config("output_path")

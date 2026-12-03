@@ -1,3 +1,18 @@
+"""
+Keeps only the ENTD persons surveyed for trips and gives them the weights defined
+for these persons.
+
+The persons without trip information (`number_of_trips = -1`) are removed, and the
+`person_weight` of the remaining persons is replaced by `trip_weight`, the ENTD
+weight of the persons surveyed for trips. As young children are almost never
+surveyed for trips, the total weight decreases. The trips get an approximate
+Euclidean distance, computed as the routed distance divided by 1.3.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the
+columns of `data.hts.entd.filtered`, plus `euclidean_distance` (in meters) for
+trips. The households are not filtered.
+"""
+
 import numpy as np
 
 def configure(context):

@@ -1,3 +1,14 @@
+"""
+Plots the cumulative distribution of the euclidean commute distances to work and to
+education, synthetic against HTS, for the research paper.
+
+The synthetic curves show the mean and the min-max range over the populations of
+`analysis.synthesis.commute_distance`, generated at a sampling rate of 5 %.
+
+Output: nothing is returned. Writes `commute_distance_cdf.pdf` to the stage cache
+folder.
+"""
+
 import pandas as pd
 import numpy as np
 

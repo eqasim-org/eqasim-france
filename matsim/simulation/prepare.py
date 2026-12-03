@@ -1,3 +1,25 @@
+"""
+Assembles the complete MATSim scenario with eqasim-java: prepared facilities,
+population and network, configuration, and routed plans.
+
+`RunPreparation` prepares the facilities, population and network, then
+`RunGenerateConfig` and `RunAdaptConfig` create the configuration (activity
+types `activity_purposes` plus `home`, `work`, `education` and `other`;
+`with_motorcycles` adds `motorcycle` as a main mode). If Paris (department 75)
+is in the scenario, the `isUrban` attribute is imputed on the population and the
+network from the Paris boundary, and the capacity of the Paris links is
+multiplied by 0.8. The plans are then routed with `RunPopulationRouting` or, if
+`mode_choice` is enabled, go through the standalone mode choice, and
+`RunScenarioValidator` checks the result.
+
+Output: the file name of the MATSim configuration, `<output_prefix>config.xml`,
+written in the stage cache directory. The same directory holds the scenario
+files, all prefixed with `output_prefix`: `population.xml.gz`,
+`households.xml.gz`, `facilities.xml.gz`, `network.xml.gz`, `vehicles.xml.gz`,
+`transit_schedule.xml.gz` and `transit_vehicles.xml.gz`; with `mode_choice`, the
+folder `mode_choice` holds the outputs of the standalone mode choice.
+"""
+
 import shutil
 import os.path
 

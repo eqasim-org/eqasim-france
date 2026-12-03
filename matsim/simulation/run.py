@@ -1,3 +1,15 @@
+"""
+Runs a short MATSim simulation of the prepared scenario, to check that it works.
+
+eqasim-java's `RunSimulation` runs the configuration of
+`matsim.simulation.prepare` up to iteration 1, writing events and plans at
+every iteration.
+
+Output: nothing is returned. The simulation results are written to the folder
+`simulation_output` of the stage cache directory (including
+`output_events.xml.zst`).
+"""
+
 import shutil
 import os.path
 

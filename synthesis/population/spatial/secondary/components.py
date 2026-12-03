@@ -1,3 +1,9 @@
+"""
+Components of the location assignment of the secondary activities that are specific to
+the pipeline, built on the generic algorithm of
+`synthesis.population.spatial.secondary.rda`.
+"""
+
 import synthesis.population.spatial.secondary.rda as rda
 import sklearn.neighbors
 import numpy as np

@@ -1,3 +1,17 @@
+"""
+Loads the INSEE population projections by department, sex and age class, used to
+reweight the census population for another year.
+
+Reads the sheet `Population` of the file `donnees_det_<projection_scenario>.xlsx`
+in the archive `projection_path` and takes the population of `projection_year`.
+Department names are translated into department codes.
+
+Output: a DataFrame of projected population, one row per department of the study
+area (`data.spatial.departments`), sex and age class, with columns `department_id`,
+`sex`, `minimum_age`, `maximum_age` (infinite for the oldest class) and `weight`
+(projected number of persons).
+"""
+
 import pandas as pd
 import numpy as np
 
@@ -5,10 +19,6 @@ import os
 import zipfile
 
 from data.spatial.department_names import DEPARTMENTS
-
-"""
-This stage loads and cleans projection data about the French population.
-"""
 
 def configure(context):
     context.config("data_path")

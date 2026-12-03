@@ -1,3 +1,19 @@
+"""
+Loads the buildings of the BD TOPO database (IGN) for the requested departments, as
+candidates for home locations.
+
+Reads the `batiment` layer of the GeoPackage found in each `.7z` archive of
+`bdtopo_path` whose name matches a requested department. Buildings are kept when
+their centroid lies within a requested department and they contain at least one
+dwelling; duplicates between archives are removed. In the Ardennes (08), where the
+number of dwellings is not available, every building is given one dwelling, so all
+buildings become residential candidates with the same weight.
+
+Output: a GeoDataFrame of buildings, one row per building, with columns
+`building_id` (integer taken from the BD TOPO `cleabs` identifier), `housing`
+(number of dwellings) and `geometry` (building footprint, in `crs`).
+"""
+
 import pyogrio
 import pandas as pd
 import os
@@ -6,10 +22,6 @@ import py7zr
 import glob
 import numpy as np
 
-"""
-This stage loads the raw data from the French building registry (BD-TOPO).
-"""
- 
 def configure(context):
     context.config("data_path")
     context.config("bdtopo_path", "bdtopo_idf")

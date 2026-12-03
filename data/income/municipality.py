@@ -1,18 +1,29 @@
+"""
+Loads the income distributions of the Filosofi data by municipality, for all
+households and by household attribute, to impute household incomes.
+
+The deciles of the `ENSEMBLE` sheet are read for every municipality of the study
+area. Municipalities without a full distribution get the deciles of the complete
+municipality with the closest median, and municipalities absent from the data get
+those of the municipality with the nearest centroid. The deciles by household size
+(`size`) and family composition (`family_comp`) are read from their own sheets,
+without imputation.
+
+Output: a DataFrame of income distributions, one row per municipality and attribute
+value, with columns `commune_id`, `q1` to `q9` (income deciles, `q5` being the
+median), `attribute` and `value` (both `all` for the distribution of all
+households), `is_imputed` (deciles taken from another municipality), `is_missing`
+(municipality absent from the data) and `reference_median` (median given by the
+data, before imputation; for municipalities absent from the data, that of the
+copied municipality).
+"""
+
 import numpy as np
 import pandas as pd
 from sklearn.neighbors import KDTree
 import os
 import zipfile
 from bhepop2.tools import read_filosofi_attributes, filosofi_attributes
-
-"""
-Loads and prepares income distributions by municipality:
-- For global distributions
-    - Load data with centiles per municipality
-    - For those which only provide median: Attach another distribution with most similar median
-    - For those which are missing: Attach the distribution of the municiality with the nearest centroid
-- For attribute distributions, read the adequate Filosofi sheet and get the percentiles
-"""
 
 
 # for now, only household size and family comp can be inferred from eqasim population

@@ -1,3 +1,18 @@
+"""
+Prepares the input folders and the configuration of matsim-noisemodelling in the
+output of the cut scenario simulation.
+
+In `<output_path>/<cutter.name>/simulation_output`, the stage copies the
+buildings of `noise.simulation.osm` to `noisemodelling/map.osm.pbf` and the
+filtered detailed network to `detailed_network.csv`, and creates the folders
+`noisemodelling/inputs` and `noisemodelling/results`. It then writes
+`noisemodelling/noisemodelling.properties` with the database location, these
+paths, the SRID 2154 and `POPULATION_FACTOR` set to `sampling_rate`.
+
+Output: the path (a `pathlib.Path`) of the `noisemodelling.properties` file,
+built from `output_path`.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 import os
 import shutil

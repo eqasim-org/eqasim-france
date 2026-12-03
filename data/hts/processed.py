@@ -1,3 +1,19 @@
+"""
+Prepares the selected HTS for the matching with the synthetic population: filters
+the persons by day of the week and simplifies the trip purposes.
+
+If the survey has a `weekday` column, only the persons surveyed on the days given
+by the `weekday` option are kept (`workday` for Monday to Friday, `weekend`, `any`,
+a day name or a list of day names), with their households and trips. For surveys
+without this column, nothing is filtered and only the default `workday` is
+accepted. Then, every purpose other than `home`, `work`, `education` and those
+listed in `activity_purposes` is replaced by `other`.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the same
+columns as `data.hts.selected`; `preceding_purpose` and `following_purpose` are
+categorical.
+"""
+
 def configure(context):
     context.stage("data.hts.selected")
 

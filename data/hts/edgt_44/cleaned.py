@@ -1,10 +1,38 @@
+"""
+Cleans the Loire-Atlantique EDGT and converts it to the standard HTS format of the
+pipeline.
+
+New identifiers are created (the original ones are kept as `edgt_household_id`,
+`edgt_person_id` and `edgt_trip_id`), the survey codes are translated into
+standard attributes, purposes and modes, and the trip times and purposes are made
+consistent with `data.hts.hts.fix_trip_times` and
+`data.hts.hts.fix_activity_types`. All households, persons and trips are assigned
+to the département `44`. The survey has no public transport subscription, so
+`has_pt_subscription` is always false.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames, which keep
+the raw EDGT columns and add:
+
+- households: `departement_id`, `edgt_household_id`, `household_id`,
+  `household_weight`, `household_size` (counted from the persons),
+  `number_of_vehicles`, `number_of_bikes` and `consumption_units`;
+- persons: `edgt_person_id`, `edgt_household_id`, `household_id`,
+  `departement_id`, `person_id`, `person_weight`, `age`, `sex`, `employed`,
+  `studies`, `has_license`, `has_pt_subscription`, `travel_respondent`,
+  `trip_weight`, `number_of_trips` (0 for respondents without trips, -1 for the
+  persons who did not answer the trip questionnaire), `is_passenger` and
+  `socioprofessional_class`;
+- trips, one row per trip: `edgt_person_id`, `edgt_household_id`, `edgt_trip_id`,
+  `person_id`, `household_id`, `trip_id`, `is_first_trip`, `is_last_trip`,
+  `origin_departement_id`, `destination_departement_id`, `following_purpose`,
+  `preceding_purpose`, `mode`, `euclidean_distance` and `routed_distance` (in
+  meters), `departure_time`, `arrival_time`, `trip_duration`,
+  `activity_duration` (in seconds) and `trip_weight`.
+"""
+
 import pandas as pd
 import numpy as np
 import data.hts.hts as hts
-
-"""
-This stage cleans the Loire Atlantique EDGT.
-"""
 
 def configure(context):
     context.stage("data.hts.edgt_44.raw")
