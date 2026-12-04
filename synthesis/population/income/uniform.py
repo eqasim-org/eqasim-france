@@ -1,16 +1,22 @@
+"""
+Assigns a household income to each household from the income deciles of its
+municipality of residence (Filosofi).
+
+For each household, an interval between two deciles is drawn at random, then an
+income is drawn uniformly within it (from 0 for the first interval, up to 1.2
+times the ninth decile for the last one). The Filosofi incomes are yearly
+incomes per consumption unit: they are divided by 12 and multiplied by the
+consumption units of the household.
+
+Output: a DataFrame with one row per household, with columns `household_id`,
+`household_income` (monthly household income) and `consumption_units`.
+"""
+
 import numpy as np
 import pandas as pd
 from synthesis.population.income.utils import income_uniform_sample
 import multiprocessing as mp
 from tqdm import tqdm
-
-"""
-This stage assigns a household income to each household of the synthesized
-population. For that it looks up the municipality of each household in the
-income database to obtain the municipality's income distribution (in centiles).
-Then, for each household, a centile is selected randomly from the respective
-income distribution and a random income within the selected stratum is chosen.
-"""
 
 def configure(context):
     context.stage("data.income.municipality")

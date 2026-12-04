@@ -1,3 +1,20 @@
+"""
+Exports the multimodal network and the public transport supply as GIS files, to
+inspect them.
+
+The eqasim-java tools `ExportNetworkToGeopackage`,
+`ExportTransitStopsToShapefile` and `ExportTransitLinesToShapefile` are run on
+the network and the mapped schedule of `matsim.scenario.supply.processed`, in
+the CRS `crs`.
+
+Output files, written to `output_path` with the `output_prefix` prefix:
+- `network.gpkg`: the network;
+- `transit_stops.shp`: the transit stops;
+- `transit_lines.shp`: the transit lines.
+
+`execute` returns nothing.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 
 import matsim.runtime.eqasim as eqasim

@@ -1,3 +1,13 @@
+"""
+Compares the socioprofessional classes of the filtered census and of the HTS, for
+debugging.
+
+Output: nothing is returned. Writes `debug_sc.csv` (semicolon-separated) to
+`output_path`, with one row per socioprofessional class value found in either source
+and columns `value`, `census_count`, `hts_count` (numbers of observations),
+`census_weight` and `hts_weight` (sums of the census and HTS person weights).
+"""
+
 import numpy as np
 import pandas as pd
 

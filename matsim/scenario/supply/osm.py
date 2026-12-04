@@ -1,3 +1,16 @@
+"""
+Creates the MATSim road network from the cleaned OpenStreetMap data with
+pt2matsim.
+
+The default pt2matsim OSM configuration is adapted (input file, output CRS
+`crs`, a routable `car_passenger` subnetwork made of the `car` links) and
+`Osm2MultimodalNetwork` is run. If `export_detailed_network` is enabled, the
+detailed geometry of the links is also written to `detailed_network.csv` in the
+stage cache directory.
+
+Output: the file name `network.xml.gz`, written in the stage cache directory.
+"""
+
 import os.path
 
 import matsim.runtime.pt2matsim as pt2matsim

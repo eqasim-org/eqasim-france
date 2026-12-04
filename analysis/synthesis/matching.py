@@ -1,3 +1,15 @@
+"""
+Collects the statistical matching counts of several synthetic populations generated
+with different random seeds, to measure the matching rate.
+
+For each of the `acquisition_sample_size` populations, it reads the `matched_counts`
+information of `synthesis.population.matched`.
+
+Output: a dict that maps each number of attributes `k` (from 0 to the number of
+matching attributes) to a NumPy array with, for each population, the number of persons
+matched on at least `k` attributes.
+"""
+
 import analysis.bootstrapping as bs
 import analysis.statistics as stats
 import analysis.marginals as marginals

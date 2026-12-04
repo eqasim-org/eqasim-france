@@ -1,3 +1,8 @@
+"""
+Force model that places a chain of secondary activities between two fixed locations,
+used when `secondary_activities.chain_solver` is `force_model`.
+"""
+
 import numpy as np
 import numpy.linalg as la
 

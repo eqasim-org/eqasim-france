@@ -1,3 +1,18 @@
+"""
+Computes the weighted distribution of the HTS activity chains, used as reference for
+the synthetic activity chains.
+
+The chain of a person is the sequence of their activity purposes, one letter each (`h`
+home, `w` work, `e` education, `s` shop, `l` leisure, `o` other), e.g. `hwh`. Only the
+50 most frequent chains (by person weight) are kept.
+
+Output: a dict that maps each marginal of `CHAIN_MARGINALS` in `analysis.chains` (a
+tuple of column names) to a DataFrame with one row per combination of values, the
+marginal columns and `weight` (weighted number of persons). Marginal columns are among
+`chain`, `chain_length_class` (chain length capped at 10), `age_class`, `sex` and
+`age_range` (true for persons aged 18 to 40).
+"""
+
 import pandas as pd
 import numpy as np
 

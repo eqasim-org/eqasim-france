@@ -1,3 +1,17 @@
+"""
+Provides the candidate locations for secondary activities (activities other
+than home, work and education), from all the BPE facilities.
+
+Each facility offers the purpose of its BPE activity type (`leisure`, `shop` or
+`task`), and all facilities offer the `escort` and `other` purposes.
+
+Output: a GeoDataFrame of secondary locations, one row per BPE facility, with
+columns `enterprise_id`, `activity_type`, `commune_id`, `geometry`,
+`destination_id` (row number), the booleans `offers_leisure`, `offers_shop`,
+`offers_task`, `offers_escort` and `offers_other`, and `location_id` (`sec_`
+followed by a number).
+"""
+
 import shapely.geometry as geo
 import numpy as np
 import pandas as pd

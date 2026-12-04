@@ -1,3 +1,20 @@
+"""
+Collects key figures about the input data (HTS, census, origin-destination data, BPE,
+zoning, income), reported in the research paper.
+
+Output: a dict with one entry per data source, also written to `info.json` in the
+stage cache folder (and, without `income`, to `zones.json`):
+- `hts`: the `info` dict of `data.hts.comparison` (figures per HTS and for the census);
+- `census`: numbers of households and persons (raw and weighted), shares of households
+  without IRIS or without municipality, shares of filtered households and persons;
+- `od`: numbers of rows of the work and education origin-destination data;
+- `bpe`: numbers of enterprises, in total and for the `shop`, `leisure`, `education`
+  and `other` activity types;
+- `zones`: numbers of municipalities and of IRIS;
+- `income`: minimum and maximum municipality median income, regional median, numbers
+  of incomplete and of missing municipality distributions.
+"""
+
 import numpy as np
 import json
 

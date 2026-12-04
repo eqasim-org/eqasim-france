@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Old changelog
 
 Here are the contents of the old changelog, before the use of release-please.

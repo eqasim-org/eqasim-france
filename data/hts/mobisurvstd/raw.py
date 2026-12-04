@@ -1,10 +1,19 @@
+"""
+Reads the HTS located at `mobisurvstd.path` (relative to `data_path`) and
+standardizes it with the MobiSurvStd library, which supports several French survey
+formats.
+
+The survey is standardized without its spatial data, and an error is raised if
+MobiSurvStd cannot import it.
+
+Output: the `SurveyData` object returned by `mobisurvstd.standardize`, which holds
+the standardized tables as Polars DataFrames (among them `households`, `persons`
+and `trips`) and the survey `metadata`.
+"""
+
 import os
 
 import mobisurvstd
-
-"""
-This stage standardize the input HTS to the MobiSurvStd format.
-"""
 
 
 def configure(context):

@@ -1,3 +1,7 @@
+"""
+Spatial helper functions: points from coordinates, and points drawn in zones.
+"""
+
 import shapely.geometry as geo
 import numpy as np
 import geopandas as gpd

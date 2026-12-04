@@ -1,13 +1,22 @@
+"""
+Loads the 200 m tiles of the Filosofi data (INSEE) on income, poverty and living
+standards, as candidate home locations weighted by their number of households.
+
+Reads `tiles_file` from `tiles_path`, which is either a ZIP archive containing a
+`.7z` archive or a folder, and keeps the tiles intersecting the departments of the
+study area.
+
+Output: a GeoDataFrame of tiles, one row per tile, with columns `tile_id` (end of
+the INSEE tile identifier `idcar_200m`), `weight` (number of households) and
+`geometry` (tile centroid, in `crs`).
+"""
+
 import os
 import geopandas as gpd
 import py7zr
 import zipfile
 import re
 import numpy as np
-
-"""
-This stage loads the raw data from the French population income, poverty and living standards in tiled data.
-"""
 
 def configure(context):
     context.stage("data.spatial.departments")

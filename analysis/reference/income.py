@@ -1,3 +1,17 @@
+"""
+Computes reference distributions of household income from the ENTD, the EGT and the
+regional Filosofi data, to validate the synthetic incomes.
+
+For both HTS, each household gets the middle of its monthly income class times 12; EGT
+incomes are also divided by the consumption units, ENTD incomes are not. The Filosofi
+distribution is given by the regional deciles.
+
+Output: a DataFrame with columns `income`, `cdf` (cumulative share of household
+weights, or decile level for Filosofi) and `source` (`entd`, `egt` or `filo`), with
+one row per household for the HTS and one row per decile (plus a zero point) for
+Filosofi.
+"""
+
 import numpy as np
 import pandas as pd
 

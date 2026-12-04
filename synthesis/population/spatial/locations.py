@@ -1,3 +1,17 @@
+"""
+Gathers the locations of all the activities of the synthetic persons: home,
+work, education and secondary activities.
+
+Each activity gets the location assigned for its purpose (home of the
+household, work or education place of the person, or secondary location), then
+the IRIS, municipality, département and region in which this location lies.
+
+Output: a GeoDataFrame with one row per activity, sorted by person and activity,
+with columns `person_id`, `activity_index`, `location_id`, `geometry`, the zone
+columns `iris_id`, `commune_id`, `departement_id` and `region_id`, and
+`index_right` (from the spatial join).
+"""
+
 import pandas as pd
 import geopandas as gpd
 import numpy as np

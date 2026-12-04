@@ -1,9 +1,19 @@
+"""
+Creates a car fleet with one car of a single default type per person, used when
+`vehicles_method` is `default`.
+
+Output: a tuple with:
+
+- the vehicle types, a DataFrame with a single row (`default_car`) and columns
+  `type_id`, `nb_seats`, `length`, `width`, `pce`, `mode`, `hbefa_cat`,
+  `hbefa_tech`, `hbefa_size`, `hbefa_emission` and `cnossos_cat`;
+- the vehicles, a DataFrame with one row per person, with columns `owner_id`
+  (person identifier), `mode` (`car`), `vehicle_id` (`<owner_id>:car`),
+  `type_id`, `critair`, `technology`, `age` and `euro`.
+"""
+
 import re
 import pandas as pd
-
-"""
-Creates a vehicle fleet based on a default vehicle type
-"""
 
 def configure(context):
     context.stage("synthesis.population.enriched")

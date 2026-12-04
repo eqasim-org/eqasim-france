@@ -1,3 +1,23 @@
+"""
+Compares the synthetic population with the census and the HTS, and writes the
+comparison tables as CSV files.
+
+Synthetic counts are scaled up by 1 / `sampling_rate`, and shares are given as well.
+HTS figures are given both with the original weights and with weights rescaled to the
+total census population. Age classes are 0-10, 11-14, 15-17, 18-24, 25-49, 50-64 and
+65+.
+
+Output: nothing is returned. Writes these files to the `analysis_population` folder of
+`output_path`, each name prefixed with `output_prefix`:
+- `age_purpose.csv`: synthetic trips per age class and trip purpose (between home and
+  work, education, shop, leisure or other, or secondary trip not linked to home);
+- `age.csv`: persons per age class, census and synthetic;
+- `nbr_vehicle.csv`: households per number of vehicles class, HTS and synthetic;
+- `license.csv`: persons with and without a driving license, HTS and synthetic;
+- `travel.csv`: trips per age class, HTS and synthetic;
+- `distance.csv`: trips per 1 km distance class up to 100 km, HTS (routed distance if
+  available, otherwise euclidean) and synthetic (euclidean).
+"""
 
 import os
 import numpy as np

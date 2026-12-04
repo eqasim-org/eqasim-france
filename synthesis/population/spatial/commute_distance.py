@@ -1,3 +1,18 @@
+"""
+Attaches to each synthetic person the commute distances of their matched HTS
+person, to work and to education.
+
+The distances are those of the trips between home and work (or education) of
+the HTS person, or are imputed from the distance distribution when the HTS
+person has no such trip. Persons without HTS match have no distance.
+
+Output: a dict of two DataFrames, each with one row per person and columns
+`person_id`, `hts_person_id` and `commute_distance`:
+
+- `work`: the commute distances to work;
+- `education`: the commute distances to education.
+"""
+
 import pandas as pd
 
 def configure(context):

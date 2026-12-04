@@ -1,3 +1,16 @@
+"""
+Computes the distribution of the household incomes over several synthetic populations
+generated with different random seeds.
+
+For each of the `acquisition_sample_size` populations, the income per consumption unit
+`12 * household_income / consumption_units` of each household is computed, and its
+quantiles are taken at 20 levels between 0 and 1.
+
+Output: a DataFrame with one row per quantile level and columns `cdf` (the level),
+`mean`, `min` and `max` (mean, minimum and maximum of the income quantile over the
+populations).
+"""
+
 import pandas as pd
 import numpy as np
 import geopandas as gpd

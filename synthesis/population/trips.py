@@ -1,11 +1,23 @@
+"""
+Attaches the trips of the matched HTS persons to the synthetic persons.
+
+Each synthetic person gets a copy of the trips of their matched HTS person, so
+persons without match have no trips. The departure and arrival times of all the
+trips of a person are shifted by the same random offset, of at most 30 minutes
+and at most the first departure time, then rounded to the second. With
+`with_motorcycles`, all the trips of the persons using a motorcycle get the mode
+`motorcycle`.
+
+Output: a DataFrame of trips, one row per trip, with columns `person_id`,
+`trip_index` (from 0 for each person), `departure_time` and `arrival_time` (in
+seconds), `preceding_purpose`, `following_purpose`, `is_first_trip`,
+`is_last_trip`, `trip_duration`, `activity_duration` and `mode`.
+"""
+
 from tqdm import tqdm
 import itertools
 import numpy as np
 import pandas as pd
-
-"""
-This stage duplicates trips and attaches them to the synthetic population.
-"""
 
 def configure(context):
     context.stage("synthesis.population.matched")

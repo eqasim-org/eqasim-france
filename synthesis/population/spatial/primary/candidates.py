@@ -1,3 +1,29 @@
+"""
+Samples candidate work and education places for the persons who need one, as
+many per home municipality as such persons, from the commuting flows (OD
+matrices).
+
+A person needs a work (or education) location when employed (or studying) or
+when having a trip to or from work (or education). For each home municipality,
+the destination municipalities are drawn from the OD matrix, then the locations
+within each destination in proportion to their weight (number of employees for
+work places). Unless `education_location_source` is `bpe`, education places are
+sampled separately for each `age_range`, among the matching education types
+(`C1` for primary school, `C2` for middle school, `C3` for high school, `C4` to
+`C6` for higher education). The candidates are assigned to the persons by
+`synthesis.population.spatial.primary.locations`.
+
+Output: a dict of three DataFrames:
+
+- `work_candidates`: one row per required work location, with columns
+  `origin_id` (home municipality), `destination_id` (municipality of the
+  location) and `location_id`;
+- `education_candidates`: the same for the education locations;
+- `persons`: the persons who need a work or education location, with columns
+  `person_id`, `household_id`, `age_range`, `commune_id` (home municipality),
+  `requires_work_location` and `requires_education_location`.
+"""
+
 import pandas as pd
 import numpy as np
 

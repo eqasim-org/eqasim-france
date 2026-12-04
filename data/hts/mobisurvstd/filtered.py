@@ -1,10 +1,24 @@
+"""
+Removes the persons whose trips cannot be used, and optionally those who live or
+travel outside of the study area, then converts the survey to pandas.
+
+Only the persons surveyed for trips are kept. A person is removed if one of their
+trips has no Euclidean distance (usually a trip leaving the survey area), no
+departure or arrival time, no purpose, or a preceding purpose different from the
+following purpose of the previous trip. If `filter_hts` is set, the persons living
+outside the requested départements or having a trip that starts or ends outside of
+them are removed too; the trip check is skipped when the survey has no trip
+départements, such as the EMP 2019.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of pandas DataFrames with
+the columns of `data.hts.mobisurvstd.cleaned`, checked with `data.hts.hts.check`.
+When persons are removed, their trips and the households left without persons are
+removed too.
+"""
+
 import polars as pl
 
 import data.hts.hts as hts
-
-"""
-This stage filters out observations which live or travel outside of the study area.
-"""
 
 
 def configure(context):

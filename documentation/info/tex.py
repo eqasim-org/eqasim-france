@@ -1,3 +1,14 @@
+"""
+Formats the key figures of `documentation.info.collect` as LaTeX macros, for the
+research paper.
+
+Output: nothing is returned. Writes `info.tex` to the stage cache folder, with one
+LaTeX `newcommand` per BPE, zone and income figure and for the shares of filtered
+census households and persons (e.g. `infoBpeNumberOfEnterprises`,
+`infoIncomeMedianRegion`, `infoCensusFilteredPersons`). Incomes are rounded to the
+thousand.
+"""
+
 import numpy as np
 
 def configure(context):

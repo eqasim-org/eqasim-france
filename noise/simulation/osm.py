@@ -1,3 +1,15 @@
+"""
+Extracts from the OpenStreetMap data the buildings inside the cutter area, for
+the noise simulation.
+
+All `.osm.pbf` and `.osm.xml` files of the folder `osm_path` (in `data_path`)
+are read. The ways with a `building` tag whose geometry intersects the first
+geometry of `data.cutter.geometry` are kept, with the nodes they reference
+(building relations and building nodes are not kept).
+
+Output: the file name `output.osm.pbf`, written in the stage cache directory.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 
 import os

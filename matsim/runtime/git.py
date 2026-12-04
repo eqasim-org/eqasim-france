@@ -1,3 +1,10 @@
+"""
+Runs git, for the stages that clone repositories or read the commit of the code.
+
+The module declares the option `git_binary` and checks that git is installed (version
+2.0 or more is recommended).
+"""
+
 import subprocess as sp
 import shutil, re
 from packaging.version import Version

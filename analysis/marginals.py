@@ -1,3 +1,8 @@
+"""
+Sociodemographic classes and marginals used to compare the synthetic population with
+the census and the HTS.
+"""
+
 import itertools
 import numpy as np
 import pandas as pd

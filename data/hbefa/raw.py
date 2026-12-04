@@ -1,3 +1,20 @@
+"""
+Provides the HBEFA emission factor tables (cold start and hot, average and
+detailed) used to compute vehicle emissions with MATSim.
+
+If `hbefa_cold_average` or `hbefa_hot_average` is empty, the sample tables of the
+MATSim emissions example scenario are downloaded from GitHub. Otherwise, the files
+named by `hbefa_cold_average`, `hbefa_hot_average`, `hbefa_cold_detailed` and
+`hbefa_hot_detailed` are copied from `hbefa_path`.
+
+Output: a tuple of the names of four files placed in the stage cache directory:
+
+- the cold start average emission factors;
+- the hot average emission factors;
+- the cold start detailed emission factors;
+- the hot detailed emission factors.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext, ValidateContext
 import os
 import shutil

@@ -1,3 +1,17 @@
+"""
+Converts the HTS trips into activities, used to build the reference activity chains.
+
+Each trip gives the activity before it: purpose `preceding_purpose`, end at the
+departure time of the trip and start at the arrival time of the previous trip (none for
+the first activity). A final activity follows the last trip of each person, and persons
+without trips get a single home activity.
+
+Output: a DataFrame with one row per activity and columns `person_id`, `activity_id`
+(the `trip_id` of the following trip, the last `trip_id` plus one for the final
+activity, 0 for persons without trips), `purpose`, `start_time`, `end_time`,
+`is_first`, `is_last` and `duration` (missing for the first and last activities).
+"""
+
 import pandas as pd
 import numpy as np
 

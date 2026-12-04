@@ -1,10 +1,17 @@
+"""
+Loads the population of each IRIS of the study area from the census aggregates by
+IRIS (INSEE).
+
+Reads the column `P<population_year>_POP` of `population_csv` in the archive
+`population_path`, and fails if an IRIS of the study area is missing.
+
+Output: a DataFrame of population counts, one row per IRIS, with columns
+`region_id`, `departement_id`, `commune_id`, `iris_id` and `population`.
+"""
+
 import os
 import pandas as pd
 import zipfile
-
-"""
-Loads aggregate population data.
-"""
 
 def configure(context):
     context.config("data_path")

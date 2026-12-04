@@ -1,3 +1,12 @@
+"""
+Layout of the fixed-width text files of the Loire-Atlantique household travel survey
+(EDGT 44, 2015), read by `data.hts.edgt_44.raw`.
+
+The module lists the columns of the household, person and trip files in their order,
+each with its position, its width in characters, the name of the survey variable and
+its label.
+"""
+
 HOUSEHOLD_FORMAT = [
     # position, size, name
     (1, 1, "MP1", "CODE FICHIER=1"),

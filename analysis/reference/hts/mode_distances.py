@@ -1,3 +1,15 @@
+"""
+Computes the weighted distribution of the HTS trip distances per mode, used as
+reference for the distances of the synthetic trips.
+
+Distances are euclidean. Trips between two primary activities (home, work, education)
+are excluded.
+
+Output: a dict that maps each mode among `car`, `car_passenger`, `pt`, `bike` and
+`walk` (only modes with trips) to a dict with `values` (sorted trip distances) and
+`cdf` (cumulative share of person weights), both NumPy arrays.
+"""
+
 import pandas as pd
 import numpy as np
 

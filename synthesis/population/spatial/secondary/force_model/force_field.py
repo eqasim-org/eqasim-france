@@ -1,3 +1,22 @@
+"""
+Computes the force fields used by the force model to locate the secondary
+activities, when `secondary_activities.chain_solver` is `force_model`.
+
+The fields are computed for each activity type on a regular grid that covers
+the attractors plus a margin (`secondary_activities.force_model.grid_margin`),
+with a spacing of `secondary_activities.force_model.cell_size`. The field at a
+grid point is the sum, over the attractors, of their weight times the vector
+towards the attractor divided by the cube of its length (an attraction
+decreasing with the square of the distance).
+
+Output: a tuple with:
+
+- the grid parameters, a dict with `xmin` and `ymin` (grid origin),
+  `cell_size`, and `nx` and `ny` (number of grid points along each axis);
+- the force fields, a dict mapping each activity type to an array of shape
+  `(nx, ny, 2)` with the force vector at each grid point.
+"""
+
 import numpy as np
 
 def configure(context):

@@ -1,12 +1,22 @@
+"""
+Generates the synthetic households and persons by replicating the census
+households according to their INSEE weights, then sampling them with
+`sampling_rate`.
+
+Each household is replicated as many times as its weight, rounded up or down at
+random (stochastic rounding), and each replica is kept with probability
+`sampling_rate`. When `projection_year` is set, the weights projected for this
+year are used.
+
+Output: a DataFrame with one row per synthetic person, with the census columns
+(without `weight`), new `person_id` and `household_id` identifiers, and
+`census_person_id` and `census_household_id` (identifiers of the census records
+they are copied from).
+"""
+
 import numpy as np
 import pandas as pd
 import itertools
-
-"""
-This stage has the census data as input and samples households according to the
-household weights given by INSEE. The resulting sample size can be controlled
-through the 'sampling_rate' configuration option.
-"""
 
 def configure(context):
     if context.config("projection_year", None) is None:

@@ -1,3 +1,13 @@
+"""
+Writes the work locations of the synthetic persons to a Parquet file.
+
+Output files, written to `output_path` with the `output_prefix` prefix:
+
+- `workplaces.parquet`: one row per person with a work location, with columns
+  `person_id`, `commune_id` (municipality of the work place), `location_id` and
+  `geometry`.
+"""
+
 def configure(context):
     context.stage("synthesis.population.spatial.primary.locations")
 

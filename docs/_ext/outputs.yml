@@ -1,0 +1,1349 @@
+# Description of the files that the pipeline writes to output_path.
+#
+# docs/_ext/reference_generator.py generates the pages of docs/references/outputs/
+# from the code and from this file (see CONTRIBUTING.md).
+#
+# What is read from the code (docs/_ext/column_tracer/ follows the tables of the
+# stages without running them): the files that each stage writes, their formats,
+# the conditions under which they are written, the names of their columns in their
+# order, the conditions under which each column is present, and the lineage of
+# each column, back to the files it comes from. This file gives what the code cannot:
+#
+#   introduction: optional: Markdown text of the overview page
+#
+#   columns:                   one description per column, used in every file
+#     <key>:                   that has the column
+#       type: ...              int, float, bool, str, point, line or polygon; ""
+#                              when it varies (columns given by an option)
+#       description: ...
+#       name: ...              optional: name of the column, when it is not the key
+#       files: [...]           optional: ids of the files where this description
+#                              applies. Columns of the same name that hold values
+#                              of a different nature (the age of a person and the
+#                              age of a vehicle) have separate descriptions, each
+#                              with its files; the one without files applies to
+#                              all the other files.
+#       option: ...            for the columns whose names are given by an option
+#       label: ...             (census_attributes): the option, and the text shown
+#                              instead of the name
+#
+#   groups:                    one page per group
+#     - id: population         name of the page
+#       title: ...
+#       description: ...       optional: Markdown introduction of the page
+#       files:                 one entry per table, whatever its formats
+#         - id: persons        unique, used for the links
+#           names: [...]       names without output_prefix. A table that the code
+#                              writes is given by its name without format
+#                              (persons): its files, in every format, are read
+#                              from the code (persons.csv, persons.parquet). The
+#                              other files are given by their full names
+#                              (meta.json). Every file must be mentioned in the
+#                              docstring of the stage.
+#           stage: ...         stage that writes the files
+#           summary: ...       one sentence, also shown in the overview
+#           title: ...         optional: heading, when the names are too long
+#           when: ...          optional: condition under which the files are
+#                              written, when the code does not give it
+#           path: ...          optional: location, when it is not
+#                              <output_path>/<output_prefix><name>
+#           description: ...   optional: more details, in Markdown
+#           columns_title: ... optional: header of the first column ("Column")
+#           columns: [...]     optional: names of the columns that the code does
+#                              not give (a JSON file, columns named after values
+#                              of the data, columns read from a file)
+#
+# All texts are Markdown. In the texts, the name of a stage or of a configuration
+# option written as a code span (`synthesis.output`, `output_formats`) becomes a
+# link to its reference.
+
+introduction: |
+  The end points of the pipeline are the stages that write files to `output_path` (see
+  {ref}`reference-run`). These pages describe the files they write and, for the tables,
+  each of their columns: what it contains, the source data it comes from and the stages
+  that produce it. The stage names are links to the reference of the stages, whose
+  dependencies lead further up the pipeline, down to the stages that read the input data.
+
+  The following conventions apply to all files, unless stated otherwise:
+
+  - The files are written directly in `output_path`, and their names start with
+    `output_prefix`, which is left out below: `persons.csv` is the file
+    `<output_prefix>persons.csv`.
+  - In CSV files, booleans are written `True` and `False`, and missing values are left
+    empty.
+  - The types are those of the columns in the pipeline: `int`, `float`, `bool` and `str`
+    (text), and `point`, `line` or `polygon` for the geometries.
+  - Times are in seconds after midnight. They exceed 86400 (24h) for the trips and activities
+    that take place after midnight at the end of the day.
+  - Geometries are in the coordinate reference system `crs` (EPSG:2154, Lambert 93, by
+    default).
+  - Parquet and GeoParquet files can contain an additional column `__index_level_0__`,
+    the index of the table in the pipeline, which carries no information.
+
+  The files written by the Java tools that the pipeline runs (eqasim-java and MATSim,
+  pt2matsim, matsim-noisemodelling) are listed below with the stage that runs the tool,
+  but their content is not described here: see the documentation of these tools.
+
+# ---------------------------------------------------------------------------
+
+columns:
+
+  # --- Identifiers
+
+  person_id:
+    type: int
+    description: >-
+      Identifier of the synthetic person. The persons are numbered from 0 before the
+      population is sampled with `sampling_rate`: the identifiers are unique, but not
+      consecutive when the rate is below 1. The vehicles files call it `owner_id`.
+  HTS person_id:
+    name: person_id
+    files: [hts-persons, hts-trips]
+    type: int
+    description: >-
+      Identifier of the person in the household travel survey (HTS): the `hts_person_id`
+      of the synthetic persons.
+  household_id:
+    type: int
+    description: Identifier of the synthetic household, numbered like `person_id`.
+  HTS household_id:
+    name: household_id
+    files: [hts-households, hts-persons, hts-trips]
+    type: int
+    description: Identifier of the household in the household travel survey (HTS).
+  census_person_id:
+    type: int
+    description: >-
+      Identifier of the census person of which the synthetic person is a copy: the
+      synthetic persons copied from the same census person share it. It is a number
+      given by the pipeline to the persons of the census, which only has a meaning within
+      a run and is not an INSEE identifier. To identify the persons, use `person_id`.
+  census_household_id:
+    type: int
+    description: >-
+      Identifier of the census household of which the synthetic household is a copy: the
+      synthetic households copied from the same census household share it. It is a number
+      given by the pipeline to the households of the census (from the census variables
+      `CANTVILLE` and `NUMMI`), which only has a meaning within a run and is not an INSEE
+      identifier. To identify the households, use `household_id`.
+  hts_person_id:
+    type: int
+    description: >-
+      Identifier of the matched HTS person (`person_id` of `hts_persons.csv`), -1 for the
+      persons without HTS match. The HTS person is drawn among those with the same values
+      of the `matching_attributes`.
+  trip_id:
+    type: int
+    description: Identifier of the trip in the HTS, which gives the order of the trips of a person.
+  egt_household_id:
+    type: int
+    description: Identifier of the household in the EGT (`NQUEST`).
+  egt_person_id:
+    type: int
+    description: Number of the person in their household in the EGT (`NP`).
+  egt_trip_id:
+    type: int
+    description: Number of the trip of the person in the EGT (`ND`).
+  location_id:
+    type: str
+    description: >-
+      Identifier of the location: `home_`, `work_`, `edu_` or `sec_` followed by a number,
+      as in the files of {ref}`candidate locations <outputs-locations>`.
+  home_location_id:
+    type: str
+    description: Identifier of the home location (`location_id` of the `home` activity).
+  work_location_id:
+    type: str
+    description: Identifier of the work location (`location_id` of the `work` activity).
+
+  # --- Zones
+
+  iris_id:
+    type: str
+    description: >-
+      IRIS in which the location of the row lies (INSEE code of 9 characters): the home of
+      the household, the place of the activity or the candidate location. The home is drawn
+      in the IRIS of the census record or, when the census does not give it, in an IRIS
+      drawn in proportion to the population. In the activities files, the zone columns are
+      empty when the location lies outside all the IRIS of the study area.
+  census iris_id:
+    name: iris_id
+    files: [population-census]
+    type: str
+    description: >-
+      IRIS of residence in the census, `undefined` when the census does not give it. This
+      is not always the IRIS of the home, which is drawn later by
+      `synthesis.population.spatial.home.zones`.
+  commune_id:
+    type: str
+    description: >-
+      Municipality in which the location of the row lies (INSEE code of 5 characters),
+      depending on the file: the home of the household or of the owner of the vehicle, the
+      place of the activity, the work place, the candidate location or the establishment.
+  census commune_id:
+    name: commune_id
+    files: [population-census]
+    type: str
+    description: >-
+      Municipality of residence in the census, `undefined` when the census does not give
+      it; the municipality of the home is then drawn by
+      `synthesis.population.spatial.home.zones`.
+  departement_id:
+    type: str
+    description: >-
+      Département in which the location of the row lies: the home of the household or of
+      the person, or the place of the activity.
+  region_id:
+    type: float
+    description: >-
+      Region in which the location of the row lies (INSEE code): the home of the household
+      or the place of the activity. It is an integer, written as a decimal number (`11.0`).
+  origin_departement_id:
+    type: str
+    description: Département of the origin of the trip.
+  destination_departement_id:
+    type: str
+    description: Département of the destination of the trip.
+  urban_type:
+    type: str
+    description: >-
+      Urban unit status of the municipality of residence: `central_city`, `suburb`,
+      `isolated_city` or `none`.
+
+  # --- Persons
+
+  age:
+    type: int
+    description: Age of the person, in years.
+  sex:
+    type: str
+    description: >-
+      `male` or `female`.
+  owner sex:
+    name: sex
+    files: [vehicles]
+    type: str
+    description: >-
+      Sex of the owner of the motorcycle, `male` or `female`, used to draw the
+      motorcycle. Empty for the other vehicles.
+  employed:
+    type: bool
+    description: >-
+      Whether the person has a job.
+  studies:
+    type: bool
+    description: >-
+      Whether the person studies. It is independent of `professional_activity`: apprentices, interns and
+      unemployed persons in training can have `studies` true without being `student`,
+      and some `student` persons have `studies` false.
+  socioprofessional_class:
+    type: int
+    description: >-
+      Socioprofessional class, from 1 to 8, in the 8 classes of the
+      [INSEE nomenclature of 2003 (PCS 2003)](https://www.insee.fr/fr/metadonnees/pcs2003/categorieSocioprofessionnelleAgregee/1?champRecherche=true).
+  professional_activity:
+    type: str
+    description: >-
+      Activity status: `full_time_worker`, `part_time_worker`, `unemployed`, `retired`,
+      `student`, `under14`, `homemaker` or `other`.
+  couple:
+    type: bool
+    description: Whether the person lives in a couple.
+  commute_mode:
+    type: str
+    description: >-
+      Main commute mode in the census: `walk`, `bike`, `motorcycle`, `car` or
+      `pt`. Empty for the persons who do not commute.
+  has_driving_license:
+    type: bool
+    description: >-
+      Whether the matched HTS person has a driving license.
+      Empty for the persons without HTS match (those younger than `matching_minimum_age`).
+  has_license:
+    type: bool
+    description: Whether the person has a driving license (for a car or a motorcycle).
+  has_pt_subscription:
+    type: bool
+    description: >-
+      Whether the matched HTS person has a public transport subscription. False for the
+      persons without HTS match.
+  HTS has_pt_subscription:
+    name: has_pt_subscription
+    files: [hts-persons]
+    type: bool
+    description: >-
+      Whether the person has a public transport subscription.
+      Always false with `hts: edgt_44`, which does not ask the question.
+  is_passenger:
+    type: bool
+    description: Whether the person has at least one trip as a car passenger.
+  is_surveyed:
+    type: bool
+    description: Whether the person was surveyed for trips.
+  number_of_trips:
+    type: int
+    description: Number of trips of the person on the surveyed day.
+  person_weight:
+    type: float
+    description: Weight of the person in the survey.
+  trip_weight:
+    type: float
+    description: Weight of the trip (in the `hts_persons` file, weight of the trips of the person).
+  weekday:
+    type: str
+    description: >-
+      Day of the week of the surveyed trips, used to keep the days given by the option
+      `weekday`.
+  trips_weekday:
+    type: str
+    description: >-
+      Day of the week of the surveyed trips, kept under this name when it is known for too
+      few households to filter the days.
+  extra HTS attributes:
+    option: extra_enriched_attributes
+    label: Extra HTS attributes
+    type: ""
+    description: >-
+      One column per attribute listed in `extra_enriched_attributes` (none by default):
+      columns of the persons table of MobiSurvStd, the only survey with which the option
+      works. Empty for the synthetic persons without HTS match.
+  extra census attributes:
+    option: census_attributes
+    label: Extra census attributes
+    type: str
+    description: >-
+      One column per item of `census_attributes`, named after its `name`: in the persons
+      files, the items whose scope is the person (the default scope); in the households
+      files, those whose scope is `household`.
+
+  # --- Households
+
+  household_size:
+    type: int
+    description: Number of persons of the household.
+  household_weight:
+    type: float
+    description: Weight of the household in the survey.
+  consumption_units:
+    type: float
+    description: >-
+      Consumption units of the household: 1 for the first person, 0.5 for each other
+      person aged 14 or more and 0.3 for each person under 14.
+  car_availability:
+    type: str
+    description: >-
+      `none` if the household has no car, `all` if it has at least as many cars as driving
+      licenses, `some` if it has fewer cars than driving licenses.
+  bike_availability:
+    type: str
+    description: >-
+      `none` if `number_of_bikes` is 0, `some` if it is lower than the number of persons of
+      the household, `all` otherwise.
+  use_motorcycle:
+    type: bool
+    description: >-
+      Whether the person commutes by motorcycle according to the census.
+      Always false unless `with_motorcycles` is set.
+  number_of_cars:
+    type: int
+    description: Number of cars of the household in the census, up to 3.
+  number_of_motorcycles:
+    type: int
+    description: >-
+      Number of motorised two-wheelers of the household in the census,
+      raised to 1 for a person who commutes by motorcycle.
+  number_of_vehicles:
+    type: int
+    description: >-
+      Number of vehicles of the household.
+      Sum of `number_of_cars` and `number_of_motorcycles`.
+  number_of_bikes:
+    type: float
+    description: >-
+      Number of bikes of the household, 0 without HTS match.
+  income:
+    type: float
+    description: >-
+      Monthly income of the household, in euros. It is drawn from the Filosofi income
+      distribution of the home municipality, which is given per consumption unit, and
+      multiplied by the consumption units of the household. The method depends on
+      `income_assignation_method`.
+  income_class:
+    type: int
+    description: Income class of the household in the survey, -1 when it is unknown.
+  housing_type:
+    type: str
+    description: >-
+      Type of housing: `single` for 1, `double` for 2,
+      `collective` for the other values.
+
+  # --- Activities and trips
+
+  activity_index:
+    type: int
+    description: >-
+      Rank of the activity in the day of the person, from 0.
+      `(person_id, activity_index)` identifies the activity.
+  trip_index:
+    type: int
+    description: >-
+      Rank of the trip in the day of the person, from 0. `(person_id, trip_index)`
+      identifies the trip: it goes from the activity of index `trip_index` to the next one.
+  preceding_trip_index:
+    type: int
+    description: >-
+      `trip_index` of the trip that leads to the activity, -1 for the first activity of the
+      person.
+  following_trip_index:
+    type: int
+    description: >-
+      `trip_index` of the trip that leaves the activity, -1 for the last activity of the
+      person.
+  preceding_activity_index:
+    type: int
+    description: >-
+      `activity_index` of the activity at the origin of the trip (equal to `trip_index`).
+  following_activity_index:
+    type: int
+    description: >-
+      `activity_index` of the activity at the destination of the trip (`trip_index` plus 1).
+  purpose:
+    type: str
+    description: >-
+      Purpose of the activity: `home`, `work`, `education`, one of the purposes listed in
+      `activity_purposes` (`leisure` and `shop` by default) or `other`. It is the purpose at
+      the origin of the following trip of the matched HTS person, or at the destination of
+      the last trip for the last activity.
+  start_time:
+    type: float
+    description: >-
+      Start of the activity, in seconds after midnight: arrival time of the preceding trip.
+      Empty for the first activity of the person.
+  end_time:
+    type: float
+    description: >-
+      End of the activity, in seconds after midnight: departure time of the following trip.
+      Empty for the last activity of the person.
+  is_first:
+    type: bool
+    description: Whether the activity or the trip is the first one of the person.
+  is_last:
+    type: bool
+    description: Whether the activity or the trip is the last one of the person.
+  is_first_trip:
+    type: bool
+    description: Whether the trip is the first one of the person.
+  is_last_trip:
+    type: bool
+    description: Whether the trip is the last one of the person.
+  departure_time:
+    type: float
+    description: >-
+      Departure time of the trip, in seconds after midnight. The synthetic trips take the
+      time of the trip of the matched HTS person, shifted: all the trips of a person are
+      moved by the same random offset of at most 30 minutes, and the times are rounded to
+      the second.
+  arrival_time:
+    type: float
+    description: >-
+      Arrival time of the trip, in seconds after midnight. The synthetic trips are shifted
+      by the same offset as the departure time, so that the travel time of the HTS trip is
+      kept.
+  trip_duration:
+    type: float
+    description: Duration of the trip, in seconds.
+  activity_duration:
+    type: float
+    description: >-
+      Duration of the activity that follows the trip, in seconds. Empty for the last trip of
+      the person.
+  preceding_purpose:
+    type: str
+    description: >-
+      Purpose of the activity at the origin of the trip: `home`, `work`, `education`, one of
+      the `activity_purposes` or `other`.
+  following_purpose:
+    type: str
+    description: Purpose of the activity at the destination of the trip (same possible values).
+  mode:
+    type: str
+    description: >-
+      Transport mode: `car`, `car_passenger`, `pt`, `bike`, `walk` or, with
+      `with_motorcycles`, `motorcycle`. In the trips files, mode of the trip; in the
+      vehicles and vehicle types files, mode for which the vehicle is used.
+  euclidean_distance:
+    type: float
+    description: Straight-line distance of the trip, in meters.
+  routed_distance:
+    type: float
+    description: Distance travelled on the network, in meters.
+
+  # --- Vehicles
+
+  owner_id:
+    type: int
+    description: >-
+      `person_id` of the owner of the vehicle.
+  vehicle_id:
+    type: str
+    description: >-
+      Identifier of the vehicle: the `owner_id` and the mode, separated by a colon
+      (`12:car`).
+  type_id:
+    type: str
+    description: >-
+      Identifier of the type of the vehicle: `default_car`, `default_car_passenger` and
+      `default_motorcycle` by default. With `fleet_sample`, the petrol and diesel cars have
+      a type per technology and Euro standard (`car_diesel_5`), and the motorcycles a type
+      per engine and Euro standard.
+  critair:
+    type: str
+    description: >-
+      Crit'Air class of the vehicle (`Crit'air 1` by default). With `fleet_sample`, the
+      class of the cars is drawn from the fleet of the home municipality, and the class of
+      the motorcycles is derived from their registration year.
+  technology:
+    type: str
+    description: >-
+      Energy of the vehicle, with the labels of the fleet data (`Gazole` for the default
+      cars, `Essence` for the default motorcycles).
+  vehicle age:
+    name: age
+    files: [vehicles]
+    type: int
+    description: >-
+      Age of the vehicle (0 by default). With `fleet_sample`, the age of the cars is drawn
+      from the regional fleet and is the label of the fleet data, a text.
+  euro:
+    type: int
+    description: >-
+      Euro emission standard (6 for the default cars, 4 for the default motorcycles). With
+      `fleet_sample`, it is derived from the registration year (`vehicles_year` minus the
+      age), the Crit'Air class and the energy, and is a text, such as `4` or `6ab`.
+  agecat:
+    type: str
+    description: Age class of the owner of the motorcycle, used to draw it.
+  nb_seats:
+    type: int
+    description: Number of seats.
+  length:
+    type: float
+    description: Length of the vehicle, in meters.
+  width:
+    type: float
+    description: Width of the vehicle, in meters.
+  pce:
+    type: float
+    description: Passenger car equivalent of the vehicle.
+  hbefa_cat:
+    type: str
+    description: >-
+      HBEFA vehicle category (`pass. car` or `motorcycle`), for the computation of pollutant
+      emissions.
+  hbefa_tech:
+    type: str
+    description: HBEFA technology (`average` for the default types).
+  hbefa_size:
+    type: str
+    description: HBEFA size class (`average` for the default types).
+  hbefa_emission:
+    type: str
+    description: HBEFA emission concept (`average` for the default types).
+  cnossos_cat:
+    type: str
+    description: CNOSSOS-EU vehicle category, for the noise simulation.
+
+  # --- Geometries
+
+  activity location:
+    name: geometry
+    files: [activities]
+    type: point
+    description: >-
+      Location of the activity, according to its purpose. **Home**: location drawn in the
+      IRIS of the household among the candidate home locations (BAN addresses of the BD TOPO
+      buildings, or Filosofi tiles, depending on `home_location_source`). **Work and
+      education**: SIRENE establishment or BPE education facility drawn in a municipality
+      drawn from the census commuting flows, and assigned so that the distance from home is
+      close to the commute distance of the matched HTS person. **Other purposes**: BPE
+      facility chosen so that the distances of the trips follow the HTS distance
+      distributions.
+  home location:
+    name: geometry
+    files: [homes, homes-parquet]
+    type: point
+    description: >-
+      Location of the home, drawn in the IRIS of the household in proportion to the weights
+      of the candidate home locations: BAN addresses of the BD TOPO buildings weighted by
+      their housing units, building centroids or Filosofi tiles, depending on
+      `home_location_source`.
+  work location:
+    name: geometry
+    files: [workplaces]
+    type: point
+    description: >-
+      Location of the work place: the establishment assigned to the person, or the centroid
+      of the municipality for a fake work location.
+  commute line:
+    name: geometry
+    files: [commutes]
+    type: line
+    description: >-
+      Straight line from the location of the first `home` activity to the location of the
+      first `work` activity of the person.
+  trip line:
+    name: geometry
+    files: [trips]
+    type: line
+    description: >-
+      Straight line from the location of the preceding activity to the location of the
+      following activity.
+  candidate location:
+    name: geometry
+    files: [home-locations, work-locations, education-locations, secondary-locations, sirene]
+    type: point
+    description: >-
+      Location: address, building centroid or tile centroid for the homes; establishment for
+      the work places; facility for the education and secondary activities, drawn in its
+      IRIS or its municipality when the BPE does not give it; centroid of the zone for the
+      fake locations.
+  building footprint:
+    name: geometry
+    files: [buildings]
+    type: polygon
+    description: Footprint of the building.
+
+  # --- Candidate locations and establishments
+
+  fake:
+    type: bool
+    description: >-
+      True for the locations added at the centroid of a zone without any location: an IRIS
+      for the homes, a municipality for the work and education places.
+  building_id:
+    type: int
+    description: Identifier of the BD TOPO building.
+  housing:
+    type: int
+    description: Number of housing units of the building.
+  tile_id:
+    type: str
+    description: Identifier of the Filosofi tile of 200 m.
+  home weight:
+    name: weight
+    files: [home-locations]
+    type: float
+    description: >-
+      Weight of the location in the draw of the homes of an IRIS. With `addresses` and
+      `buildings`, the housing units of the building divided by its number of addresses, or
+      1 if `home_location_weight` is `uniform`; with `tiles`, the number of households of
+      the tile.
+  education weight:
+    name: weight
+    files: [education-locations]
+    type: float
+    description: >-
+      Weight of the location in the draw of the education places: 500 for all the
+      facilities when `education_location_source` is `bpe`, otherwise the capacity of the
+      facility (500 when it is missing). The fake locations have a weight of 1.
+  employees:
+    type: float
+    description: >-
+      Weight of the location in the draw of the work places: minimum number of employees of
+      the size class of the establishment (1 when the class is unknown or without
+      employees).
+  education_type:
+    type: str
+    description: >-
+      First two characters of the BPE type of the facility, such as `C1` (primary schools),
+      `C2` (middle schools) and `C3` (high schools); the higher types are higher education.
+      Fake locations have the type `C0`, or `C1` to `C4` when `education_location_source` is
+      not `bpe`.
+  enterprise_id:
+    type: int
+    description: Identifier of the facility, a row number given by the pipeline.
+  activity_type:
+    type: str
+    description: >-
+      Type of activity of the facility, derived from its BPE type: `task`, `leisure`,
+      `shop`, `education`, `transport` or `other`.
+  destination_id:
+    type: int
+    description: Row number of the location.
+  offers_leisure:
+    type: bool
+    description: Whether activities of purpose `leisure` can take place there.
+  offers_shop:
+    type: bool
+    description: Whether activities of purpose `shop` can take place there.
+  offers_task:
+    type: bool
+    description: Whether activities of purpose `task` can take place there.
+  offers_escort:
+    type: bool
+    description: Always true.
+  offers_other:
+    type: bool
+    description: Always true.
+  EPSG:
+    type: str
+    description: >-
+      EPSG code of the coordinates of the facility in the BPE. The file also has, as
+      `level_1`, the rest of the index of the table.
+  epsg:
+    type: str
+    description: EPSG code of the coordinates of the establishment in the SIRENE geolocation file.
+  siret:
+    type: str
+    description: SIRET number of the establishment.
+  minimum_employees:
+    type: float
+    description: >-
+      Lower bound of the size class of the establishment (1 when the class is unknown or
+      without employees).
+  maximum_employees:
+    type: float
+    description: Upper bound of the size class of the establishment.
+  ape:
+    type: str
+    description: Main activity code (APE) of the establishment.
+  law_status:
+    type: str
+    description: Legal category of the legal unit of the establishment.
+  "x":
+    type: float
+    description: X coordinate in the SIRENE geolocation file, not reprojected.
+  "y":
+    type: float
+    description: Y coordinate in the SIRENE geolocation file, not reprojected.
+
+  # --- Analyses
+
+  Age class:
+    type: str
+    description: >-
+      Age class: 0-10, 11-14, 15-17, 18-24, 25-49, 50-64 or 65+.
+  age_class:
+    type: str
+    description: >-
+      Age class of the person: 0-10, 11-14, 15-17, 18-24, 25-49, 50-64 or 65+.
+  Number of vehicles class:
+    type: str
+    description: >-
+      Number of vehicles of the household: 0, 1, 2 or 3+.
+  Possession of license:
+    type: bool
+    description: Whether the persons have a driving license.
+  Distance class:
+    type: str
+    description: Class of 1 km of the distance of the trips, up to 100 km.
+  INSEE:
+    type: float
+    description: Number of persons of the class in the census (sum of the census weights).
+  HTS:
+    type: float
+    description: Households, persons or trips of the class in the HTS (sum of the HTS weights).
+  HTS adjust with INSEE population weights:
+    type: float
+    description: The same, with the HTS weights rescaled so that their sum is the census population.
+  EQASIM:
+    type: float
+    description: >-
+      Persons, households or trips of the class in the synthetic population, divided by
+      `sampling_rate`.
+  Proportion_INSEE:
+    type: float
+    description: Share of the class in the census.
+  Proportion_HTS:
+    type: float
+    description: Share of the class in the HTS.
+  Proportion_EQASIM:
+    type: float
+    description: Share of the class in the synthetic population.
+  Home<>Work:
+    type: float
+    description: Trips between home and work, in either direction.
+  Home<>Education:
+    type: float
+    description: Trips between home and education.
+  Home<>Shop:
+    type: float
+    description: Trips between home and a `shop` activity.
+  Home<>Leisure:
+    type: float
+    description: Trips between home and a `leisure` activity.
+  Home<>Other:
+    type: float
+    description: Trips between home and an activity of another purpose.
+  Secondary trip (non link to home):
+    type: float
+    description: Trips that neither start nor end at home.
+  value:
+    type: int
+    description: Socioprofessional class.
+  census_count:
+    type: int
+    description: Number of census records of the class (`data.census.filtered`).
+  hts_count:
+    type: int
+    description: Number of HTS persons of the class (`data.hts.processed`).
+  census_weight:
+    type: float
+    description: Sum of the census weights of the class.
+  hts_weight:
+    type: float
+    description: Sum of the HTS person weights of the class.
+
+  # --- Metadata of a run
+
+  sampling_rate:
+    type: float
+    description: Value of the option `sampling_rate`.
+  hts:
+    type: str
+    description: Value of the option `hts`.
+  random_seed:
+    type: int
+    description: Value of the option `random_seed`.
+  created:
+    type: str
+    description: Time at which the stage ran (UTC, ISO 8601 format).
+  version:
+    type: str
+    description: Version of the pipeline, read from `version.txt`.
+  commit:
+    type: str
+    description: Git commit of the code, `unknown` if git is not available.
+
+# ---------------------------------------------------------------------------
+
+groups:
+
+  - id: population
+    title: Synthetic population
+    description: |
+      `synthesis.output` writes the synthetic population: the persons and their
+      households, the activities and the trips of one day of each person, and their
+      vehicles. The tables are written as `csv` (separated by semicolons, without row
+      number) and `parquet` files and the spatial files as `gpkg` (GeoPackage) and
+      `geoparquet` files, for the formats listed in `output_formats` (`csv` and `gpkg` by
+      default). `documentation.meta_output`, on which `synthesis.output` depends, adds the
+      metadata of the run. See {doc}`/population/population_execution` for how to run these
+      stages.
+
+      The files are linked by their identifiers:
+
+      - `household_id` links the households with their persons, their home and their
+        activities;
+      - `person_id` links the persons with their activities, trips, commute and vehicles
+        (where it is called `owner_id`);
+      - `(person_id, activity_index)` identifies an activity and `(person_id,
+        trip_index)` a trip: the trip of index *i* goes from the activity of index *i*
+        to the activity of index *i* + 1 of the same person.
+
+      The persons and households are copies of records of the population census, so their
+      sociodemographic attributes are those of the census. Each person is then matched
+      with a person of the household travel survey (HTS) selected with `hts`, from whom
+      they take the driving license, the public transport subscription and the whole day
+      of trips and activities. The locations of the activities are drawn by the pipeline.
+
+      At the end of the page, three stages export intermediate results of the synthesis
+      as Parquet files.
+    
+    files:
+
+      - id: persons
+        names: [persons]
+        stage: synthesis.output
+        summary: The synthetic persons, one row per person, with their sociodemographic attributes.
+
+      - id: households
+        names: [households]
+        stage: synthesis.output
+        summary: The synthetic households, one row per household, with their vehicles, their income and the zone of their home.
+        description: >-
+          The attributes are read from the first person of each household, in the order of
+          the persons file. This makes no difference for the attributes that the census
+          gives to the household, but `use_motorcycle`, `number_of_motorcycles` and
+          `number_of_bikes` can differ between the members of a household. The four zone
+          columns are empty for the few households in which nobody has a `home` activity.
+
+      - id: activities
+        names: [activities]
+        stage: synthesis.output
+        summary: The activities of the day of each person, one row per activity, with their purpose, their times, the zone where they take place and, in the spatial files, their location.
+        description: >-
+          The day of a person is the one of their matched HTS person: it starts and ends
+          with an activity, and two successive activities are separated by a trip of the
+          trips files.
+
+      - id: trips
+        names: [trips]
+        stage: synthesis.output
+        summary: The trips of the day of each person, one row per trip, with their times, the purposes at their origin and destination and, in the spatial files, a straight line from their origin to their destination.
+        description: >-
+          Persons without HTS match and persons whose matched HTS person did not travel
+          have no trips. With `mode_choice`, the trips are merged with the trips written by
+          the mode choice of eqasim-java (`output_trips.csv`, see
+          `matsim.simulation.prepare`): this adds the column `mode` and the other columns
+          of that file, whose values also replace the columns below that it contains
+          (except `person_id` and `trip_index`). Without `mode_choice`, the files have no
+          transport mode.
+        columns: [mode]
+
+      - id: vehicles
+        names: [vehicles]
+        stage: synthesis.output
+        summary: The vehicles of the persons, one row per person and mode.
+        description: >-
+          Every person has a car and a dummy vehicle for the car passenger mode and, with
+          `with_motorcycles`, a motorcycle, whatever the vehicles of their household. With
+          the default `vehicles_method`, all the vehicles of a mode are identical and
+          `critair`, `technology`, `age` and `euro` are constants. With `fleet_sample`, the
+          characteristics of the cars (and of the motorcycles) are drawn from fleet data.
+
+      - id: vehicle-types
+        names: [vehicle_types]
+        stage: synthesis.output
+        summary: The types of the vehicles, one row per type, with their size and their emission classes.
+        description: >-
+          By default, the file has one type per mode: `default_car`, `default_car_passenger`
+          and, with `with_motorcycles`, `default_motorcycle`. With `vehicles_method` set to
+          `fleet_sample`, it also has the car types of `data.vehicles.cars.types` and, with
+          `with_motorcycles`, the motorcycle types of `data.vehicles.motorcycles.types`.
+          Their attributes are written to the MATSim vehicles file by
+          `matsim.scenario.vehicles`.
+
+      - id: homes
+        names: [homes]
+        stage: synthesis.output
+        summary: The homes of the households, one point per household.
+        description: The households in which nobody has a `home` activity are not in the files.
+
+      - id: commutes
+        names: [commutes]
+        stage: synthesis.output
+        summary: The commutes, one straight line from home to work per person with a home and a work activity.
+        description: >-
+          The lines link the home and the work place of a person even if the person does not
+          travel directly between them, so they are not a subset of the trips. The education
+          places are not in the files.
+
+      - id: legs
+        names: [legs.csv, pt_legs.csv]
+        stage: synthesis.output
+        summary: The legs and the public transport legs of the trips, computed by the mode choice.
+        description: >-
+          Copies of the files `output_legs.csv` and `output_pt_legs.csv` written by the mode
+          choice of eqasim-java in `matsim.simulation.prepare`, decompressed if needed. Their
+          content is defined by eqasim-java.
+
+      - id: meta
+        names: [meta.json]
+        stage: documentation.meta_output
+        summary: The metadata of the run.
+        description: >-
+          Written whenever `synthesis.output` or `matsim.output` runs, as both depend on this
+          stage.
+        columns_title: Key
+        columns: [sampling_rate, hts, random_seed, created, version, commit]
+
+      - id: population-census
+        names: [population]
+        stage: synthesis.population.output
+        summary: The synthetic persons with all their census attributes, before the matching with the HTS.
+        description: >-
+          The persons and their identifiers are those of the persons files. The household
+          attributes are repeated for each member of the household. With `projection_year`,
+          the census is first reweighted to the projected population
+          (`synthesis.population.projection.reweighted`).
+
+      - id: homes-parquet
+        names: [homes]
+        stage: synthesis.population.output_home
+        summary: The home locations of the households, one row per household, stored as GeoParquet despite the `.parquet` extension.
+
+      - id: workplaces
+        names: [workplaces]
+        stage: synthesis.population.output_workplace
+        summary: The work locations of the persons, one row per person with a work place, stored as GeoParquet despite the `.parquet` extension.
+
+  # -------------------------------------------------------------------------
+
+  - id: locations
+    title: Candidate locations
+    description: |
+      The stages of `synthesis.locations.output` write the locations among which the
+      pipeline draws the places of the activities: homes, work places, education places
+      and places of the secondary activities. They are not run by `synthesis.output`
+      and must be listed in the `run` section. With `output_location_ids`, the files of
+      the {ref}`synthetic population <outputs-population>` refer to these locations
+      through their `location_id`.
+
+      All the files are GeoPackage files, written whatever `output_formats`.
+    
+    files:
+
+      - id: home-locations
+        names: [home_locations]
+        stage: synthesis.locations.output.home
+        summary: The candidate home locations, one point per location.
+        description: >-
+          The locations depend on `home_location_source`: BAN addresses assigned to the BD
+          TOPO buildings (`addresses`, the default), centroids of the buildings
+          (`buildings`) or centroids of the Filosofi tiles of 200 m (`tiles`).
+
+      - id: work-locations
+        names: [work_locations]
+        stage: synthesis.locations.output.work
+        summary: The candidate work locations, one point per establishment of the SIRENE database.
+        description: >-
+          When every municipality has an establishment, the file also has the index of the
+          table: the columns `epsg` and `siret` of the {ref}`SIRENE file <output-sirene>`.
+
+      - id: education-locations
+        names: [education_locations]
+        stage: synthesis.locations.output.education
+        summary: The candidate education locations, one point per education facility.
+        description: >-
+          The facilities are those of the BPE (`data.bpe.cleaned`) or, when
+          `education_location_source` is `addresses`, those of the external file read by
+          `data.external.education`. The file can also have the index of the table as
+          column `index`.
+
+      - id: secondary-locations
+        names: [secondary_locations]
+        stage: synthesis.locations.output.secondary
+        summary: The candidate locations of the secondary activities, one point per facility of the BPE.
+        description: Secondary activities are the activities other than home, work and education.
+
+      - id: buildings
+        names: [buildings]
+        stage: synthesis.locations.output.buildings
+        summary: The buildings of the BD TOPO with at least one housing unit, used for the home locations.
+
+  # -------------------------------------------------------------------------
+
+  - id: data
+    title: Prepared input data
+    description: |
+      Three stages of the `data/` folder export input data prepared by the pipeline, so
+      that they can be used outside of it: the household travel survey, the SIRENE
+      establishments and the public transport schedule. They must be listed in the
+      `run` section.
+    
+    files:
+
+      - id: hts-households
+        names: [hts_households]
+        stage: data.hts.output
+        summary: The households of the household travel survey (HTS), one row per household.
+        description: >-
+          The three files of `data.hts.output` contain the survey selected with `hts`, in the
+          common format of the pipeline, after the filter on the day of the week and the
+          simplification of the purposes of `data.hts.processed`. They are separated by
+          semicolons. The columns that only some surveys have are present when `hts` is one
+          of these surveys.
+
+      - id: hts-persons
+        names: [hts_persons]
+        stage: data.hts.output
+        summary: The persons of the HTS, one row per person.
+
+      - id: hts-trips
+        names: [hts_trips]
+        stage: data.hts.output
+        summary: The trips of the HTS, one row per trip.
+
+      - id: sirene
+        names: [sirene]
+        stage: data.sirene.output
+        summary: The active establishments of the SIRENE database located in the study area, one point per establishment.
+        description: >-
+          The establishments are cleaned by `data.sirene.cleaned` and located by
+          `data.sirene.localized`, from the SIRENE files read by `data.sirene.raw_siret`,
+          `data.sirene.raw_siren` and `data.sirene.raw_geoloc`.
+
+      - id: gtfs
+        names: [gtfs.zip]
+        stage: data.gtfs.output
+        summary: The public transport schedule of the study area, as a single GTFS feed.
+        description: >-
+          Copy of the feed written by `data.gtfs.cleaned`, which cuts the GTFS feeds of
+          `gtfs_path` to the study area and merges them. The file follows the
+          [GTFS format](https://gtfs.org/documentation/schedule/reference/).
+
+  # -------------------------------------------------------------------------
+
+  - id: matsim
+    title: MATSim scenario and simulation
+    description: |
+      The stages of the `matsim/` folder turn the synthetic population into a
+      [MATSim](https://matsim.org/) scenario and simulate it. Their files are written
+      by the Java tools eqasim-java, MATSim and pt2matsim, to which we refer for the
+      formats. See {ref}`simulation_summary` for how to run these stages, and
+      {doc}`/simulation/scenario_cutter` for the cut scenario.
+
+      The columns are only detailed for the tables written by the Python code of the
+      pipeline; the other files are only described.
+    
+    files:
+
+      - id: matsim-scenario
+        title: MATSim scenario
+        names:
+          - config.xml
+          - population.xml.gz
+          - households.xml.gz
+          - facilities.xml.gz
+          - vehicles.xml.gz
+          - network.xml.gz
+          - transit_schedule.xml.gz
+          - transit_vehicles.xml.gz
+        stage: matsim.output
+        summary: The MATSim scenario, with its configuration, its demand and its transport supply.
+        description: |
+          The files are copied from the cache directory of `matsim.simulation.prepare`,
+          which assembles the scenario with eqasim-java from the files written by the
+          stages of `matsim.scenario`:
+
+          - `config.xml`: the MATSim configuration, written by
+            `matsim.simulation.prepare`;
+          - `population.xml.gz`: the persons with their attributes and their plan of
+            activities and trips (`matsim.scenario.population`), routed or, with
+            `mode_choice`, with the modes of the mode choice;
+          - `households.xml.gz`: the households (`matsim.scenario.households`);
+          - `facilities.xml.gz`: the locations of the activities
+            (`matsim.scenario.facilities`);
+          - `vehicles.xml.gz`: the vehicles and their types
+            (`matsim.scenario.vehicles`);
+          - `network.xml.gz`: the multimodal network, built from OpenStreetMap by
+            `matsim.scenario.supply.osm` and completed with the public transport links
+            by `matsim.scenario.supply.processed`;
+          - `transit_schedule.xml.gz` and `transit_vehicles.xml.gz`: the public transport
+            schedule and its vehicles, built from the GTFS feed by
+            `matsim.scenario.supply.gtfs` and `matsim.scenario.supply.processed`.
+
+          Unless `run_matsim` is disabled, the files are only written if the test
+          simulation of `matsim.simulation.run` succeeds. `documentation.meta_output`
+          also writes {ref}`meta.json <output-meta>`.
+
+      - id: detailed-network
+        names: [detailed_network.csv]
+        stage: matsim.output
+        summary: The detailed geometry of the links of the road network.
+        description: >-
+          Written by pt2matsim in `matsim.scenario.supply.osm` and copied by
+          `matsim.output`. The links are identified by the column `LinkId`. The file is an
+          input of the noise simulation.
+
+      - id: run-jar
+        names: [run.jar]
+        stage: matsim.output
+        summary: The eqasim-java program, to run the scenario outside of the pipeline.
+        description: Built by `matsim.runtime.eqasim`.
+
+      - id: supply-gis
+        names: [network.gpkg, transit_stops.shp, transit_lines.shp]
+        stage: matsim.scenario.supply.output
+        summary: The network, the public transport stops and the public transport lines as GIS files, to inspect them.
+        description: >-
+          Exported by eqasim-java from the network and the schedule of
+          `matsim.scenario.supply.processed`, in the coordinate reference system `crs`. The
+          shapefiles come with their companion files.
+
+      - id: simulation-output
+        title: Simulation results
+        names: [simulation_output]
+        stage: matsim.simulation.full_run
+        summary: The results of the MATSim simulation of the scenario.
+        path: "`<output_path>/simulation_output/`"
+        description: >-
+          Folder of the standard MATSim output files, among which `output_events.xml.gz`
+          (the events of the last iteration) and `output_plans.xml.gz` (the final plans of
+          the persons). The simulation is not run again if `output_events.xml.gz` exists,
+          unless `force_full_rerun` is set.
+
+      - id: cut-scenario
+        title: Cut scenario
+        names:
+          - config.xml
+          - population.xml.gz
+          - facilities.xml.gz
+          - network.xml.gz
+          - households.xml.gz
+          - transit_schedule.xml.gz
+          - transit_vehicles.xml.gz
+          - vehicles.xml.gz
+        stage: matsim.simulation.cutter.cut
+        summary: The MATSim scenario cut to the area of the scenario cutter.
+        path: "`<output_path>/<cutter.name>/<cutter.name>_<name>`"
+        description: >-
+          Same files as the MATSim scenario, written by the scenario cutter of eqasim-java
+          for the area of `data.cutter.geometry`, in the folder `cutter.name` of
+          `output_path` and with the prefix `cutter.name` instead of `output_prefix`. With
+          `cutter.after_full_simulation`, the plans are those of the full simulation
+          (`matsim.simulation.full_run`).
+
+      - id: cut-simulation-output
+        title: Simulation results of the cut scenario
+        names: [simulation_output]
+        stage: matsim.simulation.cutter.full_run
+        summary: The results of the MATSim simulation of the cut scenario.
+        path: "`<output_path>/<cutter.name>/simulation_output/`"
+        description: >-
+          Folder of the standard MATSim output files, among which `output_events.xml.gz`. It
+          is the input of the emission stages and of the
+          {ref}`noise simulation <outputs-noise>`.
+
+      - id: emissions-events
+        names: [output_emissions_events.xml.gz]
+        stage: matsim.simulation.emissions.events
+        summary: The pollutant emission events of the simulation of the cut scenario.
+        path: "`<output_path>/<cutter.name>/simulation_output/output_emissions_events.xml.gz`"
+        description: >-
+          Computed by eqasim-java from the events of the simulation and the HBEFA emission
+          factors of `data.hbefa.raw`.
+
+      - id: emissions-network
+        names: [emissions_network.shp]
+        stage: matsim.simulation.emissions.network
+        summary: The pollutant emissions per link of the network and time bin, as a shapefile.
+        path: "`<output_path>/<cutter.name>/simulation_output/emissions_network.shp`"
+        description: >-
+          Exported by eqasim-java from the emission events, for the pollutants
+          `emissions_polutants` and time bins of `emissions_time_bin_size` seconds.
+
+  # -------------------------------------------------------------------------
+
+  - id: analysis
+    title: Analyses
+    description: |
+      A few stages of the `analysis/` folder write tables and figures that compare the
+      synthetic population with its source data. They must be listed in the `run`
+      section. See {doc}`/population/population_analysis`.
+
+      The six files of `analysis.synthesis.population` are written in the folder
+      `analysis_population` of `output_path` and separated by commas. The synthetic
+      population is the one of `synthesis.population.enriched`, the census the one of
+      `data.census.filtered` and the HTS the one of `data.hts.processed`.
+
+      The columns are only detailed for the tables written by the Python code of the
+      pipeline; the other files are only described.
+    
+    files:
+
+      - id: analysis-age
+        names: [age]
+        stage: analysis.synthesis.population
+        summary: Persons per age class, in the census and in the synthetic population.
+        description: The file starts with an unnamed column holding the row number.
+
+      - id: analysis-age-purpose
+        names: [age_purpose]
+        stage: analysis.synthesis.population
+        summary: Synthetic trips per age class and purpose, divided by `sampling_rate`.
+        columns:
+          - Home<>Work
+          - Home<>Education
+          - Home<>Shop
+          - Home<>Leisure
+          - Home<>Other
+          - Secondary trip (non link to home)
+
+      - id: analysis-comparisons
+        names: [nbr_vehicle, license, travel, distance]
+        stage: analysis.synthesis.population
+        summary: Comparisons of the HTS and of the synthetic population, per class of households, persons or trips.
+        description: >-
+          `nbr_vehicle.csv` counts the households per number of vehicles, `license.csv` the
+          persons with and without a driving license, `travel.csv` the trips per age class of
+          the person, and `distance.csv` the trips per distance class. The distances of the
+          HTS are routed distances when the survey has them and straight-line distances
+          otherwise; those of the synthetic population are straight-line distances between
+          the activities. The files start with an unnamed column holding the row number.
+
+      - id: debug-sc
+        names: [debug_sc]
+        stage: analysis.debug.sc
+        summary: Persons per socioprofessional class in the census and in the HTS, for debugging.
+        description: Separated by semicolons, without `output_prefix`.
+
+      - id: flow-maps
+        title: Maps of the trips
+        names: ["{group}_{purpose}.html"]
+        stage: analysis.grid.comparison_flow_volume
+        summary: Interactive maps of the trips arriving in each cell of a 1 km grid, per age group and purpose.
+        path: "`<output_path>/compare_flow_volume/<output_prefix><group>_<purpose>.html`"
+        description: >-
+          One HTML file (Plotly map) per age group, such as `Yrs:0-10`, and purpose of the
+          destination. The maps show the numbers of trips of the population or, when
+          `comparison_file_prefix` differs from `output_prefix`, the difference with the
+          population written with this other prefix.
+
+      - id: income-comparison
+        title: Comparison of the income methods
+        names: [all-all.png, analysis_error.csv]
+        stage: analysis.methods.income.compare_methods
+        summary: Comparison of the two income assignment methods with the Filosofi distributions.
+        path: "`<output_path>/compare_income_methods/` (without `output_prefix`)"
+        description: >-
+          Written by the `bhepop2` package for the most populated municipality of the
+          population: `all-all.png` and one figure `<attribute>-<modality>.png` per household
+          size and family composition compare the income distributions of
+          `synthesis.population.income.uniform` and `synthesis.population.income.bhepop2`
+          with those of Filosofi, and `analysis_error.csv` (separated by semicolons) gives
+          the mean relative error of each method.
+
+  # -------------------------------------------------------------------------
+
+  - id: noise
+    title: Noise simulation
+    description: |
+      The stages of the `noise/` folder compute the road traffic noise of the cut
+      scenario with matsim-noisemodelling. They write their files next to the results
+      of the simulation of the cut scenario, in
+      `<output_path>/<cutter.name>/simulation_output`. See
+      {doc}`/noise/noisemodelling`.
+
+      The columns are only detailed for the tables written by the Python code of the
+      pipeline; the other files are only described.
+    
+    files:
+
+      - id: noise-detailed-network
+        names: [<cutter.name>_detailed_network]
+        stage: noise.simulation.detailed_network
+        summary: The detailed geometry of the links of the cut network.
+        description: >-
+          Rows of the {ref}`detailed network <output-detailed-network>` whose `LinkId` is a
+          link of the cut network, separated by commas. Needs
+          `export_detailed_network`.
+
+      - id: noise-inputs
+        title: Inputs of matsim-noisemodelling
+        names: [noisemodelling.properties, map.osm.pbf, detailed_network.csv]
+        stage: noise.simulation.prepare
+        summary: The inputs and the configuration of matsim-noisemodelling.
+        path: "`<output_path>/<cutter.name>/simulation_output/`"
+        description: |
+          In the folder of the simulation results of the cut scenario, the stage writes:
+
+          - `detailed_network.csv`: copy of the detailed geometry of the cut network;
+          - `noisemodelling/map.osm.pbf`: the OpenStreetMap buildings of the cutter
+            area, extracted by `noise.simulation.osm`;
+          - `noisemodelling/noisemodelling.properties`: the configuration of the tool
+            (database, paths, coordinate reference system EPSG:2154 and
+            `sampling_rate` as population factor);
+          - the empty folders `noisemodelling/inputs` and `noisemodelling/results`.
+
+      - id: noise-results
+        title: Results of the noise simulation
+        names: [results]
+        stage: noise.simulation.run
+        summary: The results of the noise simulation.
+        path: "`<output_path>/<cutter.name>/simulation_output/noisemodelling/results/`"
+        description: >-
+          Written by matsim-noisemodelling: the buildings and the noise levels, as exposure
+          of the population or, when `noise.compute` is `maps`, as noise maps. See the
+          [documentation of the tool](https://github.com/Symexpo/matsim-noisemodelling).
