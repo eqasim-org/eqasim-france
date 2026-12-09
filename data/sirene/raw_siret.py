@@ -1,9 +1,18 @@
+"""
+Loads the establishments (SIRET) of the SIRENE enterprise registry located in the
+requested departments.
+
+Reads the Parquet stock file of establishments `siret_path` and keeps the
+establishments whose municipality code starts with a requested department code.
+
+Output: a DataFrame of establishments, one row per establishment, with the SIRENE
+columns `siren`, `siret`, `codeCommuneEtablissement`,
+`activitePrincipaleEtablissement`, `trancheEffectifsEtablissement` and
+`etatAdministratifEtablissement`.
+"""
+
 import os
 import polars as pl
-
-"""
-This stage loads the raw data from the French enterprise registry.
-"""
 
 
 def configure(context):

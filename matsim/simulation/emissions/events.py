@@ -1,3 +1,16 @@
+"""
+Computes the pollutant emission events of the cut scenario simulation with
+eqasim-java's `RunComputeEmissionsEvents`.
+
+The tool reads the configuration of the cut scenario and the HBEFA emission
+factor tables of `data.hbefa.raw`: the average cold start and hot tables, plus
+the detailed ones when they are available.
+
+Output: the file name `output_emissions_events.xml.gz`. The file is written by
+eqasim-java in the MATSim output folder of the cut scenario,
+`<output_path>/<cutter.name>/simulation_output`, not in the stage cache directory.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 import matsim.runtime.eqasim as eqasim
 

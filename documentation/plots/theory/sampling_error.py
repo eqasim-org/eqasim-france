@@ -1,3 +1,15 @@
+"""
+Plots the theoretical probability that the scaled count of a stratum in a sample is
+within 1 % of its reference weight, for sampling rates of 0.01, 0.1 and 0.25.
+
+The count follows a binomial distribution with the reference weight (interpolated
+between its floor and its ceiling) as number of trials and the sampling rate as
+probability, for weights from 0 to 2000. The figure is not used by
+`documentation.paper`.
+
+Output: nothing is returned. Writes `sampling_error.pdf` to the stage cache folder.
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd

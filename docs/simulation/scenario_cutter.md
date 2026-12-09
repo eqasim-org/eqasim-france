@@ -10,17 +10,17 @@ The cutter is configured through the `cutter` subsection of the `config` section
 
 - **`path`**: (default: `cutter`)
   - The relative path (from your `data_path`) to the directory containing the cutter file.
-  - Example: `cutter_path: cutter`
+  - Example: `path: cutter`
 
 - **`file`**: (default: `cutter.geojson`)
   - The name of the file (usually a GeoJSON) that defines the area to be used as a 
-  - Example: `cutter_file: cutter.geojson`
+  - Example: `file: cutter.geojson`
 
 - **`name`**: (optional)
   - A label for the cutter area, used for output file naming and documentation.
-  - Example: `cutter_name: paris`
+  - Example: `name: paris`
 
-- **`after_full_simulation`**: (optional, default: `False`)
+- **`after_full_simulation`**: (optional, default: `True`)
   - If set to `True`, the cutter will be applied after the full simulation is run, rather than before.
   - Example: `after_full_simulation: True`
 
@@ -29,7 +29,7 @@ The cutter is configured through the `cutter` subsection of the `config` section
 ```yaml
 
 run:
-  - matsim.simulation.cut
+  - matsim.simulation.cutter.cut
   # - matsim.simulation.full_run
 
 config:

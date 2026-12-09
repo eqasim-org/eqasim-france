@@ -1,9 +1,20 @@
+"""
+Loads the raw data of the Gironde household travel survey (EMC2 Gironde).
+
+The households, persons and trips are read from the CSV files of the
+`emc2_33_2021` folder of `data_path`.
+
+Output: a tuple of three DataFrames with the original EMC2 columns used later:
+
+- households: `MP2`, `ECH`, `COEM`, `M14`, `M20`, `M5`;
+- persons: `ECH`, `PER`, `PP2`, `PENQ`, `P3`, `P2`, `P4`, `P7`, `P10`, `P12`,
+  `P9`, `P5`, `COEP`, `COEQ`;
+- trips: `ECH`, `PER`, `NDEP`, `DP2`, `D2A`, `D5A`, `D3`, `D4`, `D7`, `D8`,
+  `D8C`, `MODP`, `DOIB`, `DIST`.
+"""
+
 import pandas as pd
 import os
-
-"""
-This stage loads the raw data of the specified HTS (EMC2 Gironde).
-"""
 
 def configure(context):
     context.config("data_path")

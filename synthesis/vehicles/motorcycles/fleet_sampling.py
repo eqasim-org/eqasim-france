@@ -1,13 +1,35 @@
+"""
+Creates a motorcycle fleet with one motorcycle per person, whose characteristics
+are drawn from the 2RM 2012 survey on powered two-wheelers, used when
+`vehicles_method` is `fleet_sample` and `with_motorcycles` is set.
+
+For each person, a motorcycle is drawn, with the survey vehicle weights, among
+those of the drivers of the same sex and age class; persons without such
+observations get the default motorcycle. The Euro standard and the Crit'Air
+class are derived from the registration year (`vehicles_year` minus the vehicle
+age); before 2000, they are Euro 0 and `Crit'air -1`. The vehicle type is
+derived from the Euro standard and the engine size class, and from the engine
+(two- or four-stroke) between 50 and 250 cc; electric motorcycles get the type
+`motorcycle_electric`, which is not among the returned types.
+
+Output: a tuple with:
+
+- the vehicle types of `data.vehicles.motorcycles.types` (the default type and
+  the HBEFA motorcycle types), with columns `type_id`, `nb_seats`, `length`,
+  `width`, `pce`, `mode`, `hbefa_cat`, `hbefa_tech`, `hbefa_size`,
+  `hbefa_emission` and `cnossos_cat`;
+- the vehicles, a DataFrame with one row per person, with columns `owner_id`
+  (person identifier), `agecat` (age class), `sex`, `vehicle_id`
+  (`<owner_id>:motorcycle`), `type_id`, `mode`, `critair`, `age`, `euro` and
+  `technology`.
+"""
+
 import re
 import pandas as pd
 import numpy as np
 from datetime import date
 
 from synpp import ConfigurationContext, ExecuteContext, ParallelSlaveContext
-
-"""
-Creates the synthetic motorcycle fleet
-"""
 
 def configure(context: ConfigurationContext):
     context.stage("synthesis.population.enriched")

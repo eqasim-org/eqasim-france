@@ -1,12 +1,26 @@
+"""
+Cleans the census records into persons with new household and person identifiers
+and readable sociodemographic attributes.
+
+Households are identified by `CANTVILLE` and `NUMMI`; persons with `NUMMI` equal to
+`Z` each get a household of their own. Census codes are translated into readable
+values (sex, professional activity, commute mode, housing type...). The
+socioprofessional class is taken from `GS`, with `Z` mapped to class 8 and retired
+persons set to class 7, to stay coherent with the 8 classes of the travel surveys.
+Extra raw columns can be copied with `census_attributes`.
+
+Output: a DataFrame of persons, one row per person, with columns `person_id`,
+`household_id`, `weight`, `iris_id`, `commune_id`, `departement_id`, `age`, `sex`,
+`couple`, `professional_activity`, `commute_mode`, `employed`, `studies`,
+`number_of_cars`, `number_of_motorcycles`, `number_of_vehicles`, `use_motorcycle`,
+`household_size`, `consumption_units`, `socioprofessional_class` and
+`housing_type`, followed by the `census_attributes` columns. Unknown IRIS and
+municipalities are set to `undefined`.
+"""
+
 import pandas as pd
 import numpy as np
 import data.hts.hts as hts
-
-"""
-This stage cleans the French population census:
-  - Assign new unique integer IDs to households and persons
-  - Clean up spatial information and sociodemographic attributes
-"""
 
 def configure(context):
     context.stage("data.census.raw")

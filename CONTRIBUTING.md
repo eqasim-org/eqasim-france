@@ -76,7 +76,6 @@ Alternatively, click the `Pull requests` tab and the `New pull request` button.
 On top of the page, selectors allow you to choose what is merged into what.
 
 - On the left side, make sure that the `base repository` is set to `eqasim-org/eqasim-france` and `base` is set to `main`.
-On the 
 - On the right side, `head repository` should be your repository name, and `compare` should be set to your branch name
 
 Click `Create pull request`, give it a title and a description to explain your changes, and you're done !
@@ -99,7 +98,7 @@ This ensures that your changes don't break _Eqasim_ and that they can be safely 
 ## Development environment and guidelines
 
 This section is intended for people with some experience in Python development and GitHub.
-Is it mainly a cheatsheet for maintainers to remember how the various tools used by _Eqasim_ work. 
+It is mainly a cheatsheet for maintainers to remember how the various tools used by _Eqasim_ work. 
 
 If these guidelines are too complicated and prevent your contribution to _Eqasim_,
 you can post a message along with your PR to ask the maintainers to
@@ -115,7 +114,7 @@ _Eqasim_ uses [Release Please](https://github.com/googleapis/release-please) to 
 
 **Release Please will create and update a release PR** (named `chore(develop): release <new-version-number>`) when the `main` branch receives pushes.
 
-This requires commits **on the `main` branch** to follow the Conventional commits convention (see #pull-request-title).
+This requires commits **on the `main` branch** to follow the Conventional commits convention (see [Pull request title](#pull-request-title)).
 
 #### Version number
 
@@ -145,16 +144,17 @@ The documentation pages and generation scripts are located in the `docs/` folder
 
 #### Hosting
 
-The documentation is hosted by [Readthedocs](https://docs.readthedocs.com/platform/stable/index.html) which automatically
-builds a new instance when the `main` branch is pushed and when a new git tag is created.
+The [documentation](https://eqasim-org.github.io/eqasim-france/) is hosted on [GitHub Pages](https://pages.github.com/).
+The GitHub action `.github/workflows/sphinx.yml` builds it and publishes it every time
+the `main` branch is pushed.
 
 #### How to generate the Sphinx documentation locally
 
 First, install the documentation libraries
-listed in `docs/doc_requirements.txt`. Using pip, for instance:
+listed in `docs/requirements.txt`. Using pip, for instance:
 
 ```bash
-pip install -r docs/doc_requirements.txt
+pip install -r docs/requirements.txt
 ```
 
 Then, build the HTML documentation from the `docs/` folder:
@@ -162,6 +162,13 @@ Then, build the HTML documentation from the `docs/` folder:
 ```bash
 # in the docs/ folder
 make html
+```
+
+Alternatively, with [uv](https://docs.astral.sh/uv/), this command installs the libraries in a
+temporary environment and builds the documentation in one step, from the root of the repository:
+
+```bash
+uv run --no-project --with-requirements docs/requirements.txt sphinx-build -b html docs docs/_build/html
 ```
 
 Finally, open the pages HTML generated in `docs/_build/html/` (homepage is `index.html`). For instance:
@@ -179,6 +186,7 @@ The build is not reactive, you have to call `make html` again after making a mod
 If you see a part of the page not updating correctly (like the main sections on the left), you can delete the `_build` folder to force re-rendering all pages, or use the `-a` and `-E` options:
 
 ```bash
+# in the docs/ folder
 make html -a -E
 ```
 
@@ -221,3 +229,79 @@ and the equivalent in _reStructuredText_:
 
    my_documentation_file
 ```
+
+#### Reference pages generated from the code
+
+The pages of the _References_ section (`docs/references/`) are generated at every build by the
+Sphinx extension `docs/_ext/reference_generator.py`. Do not edit them and do not commit them: the
+folder is in `.gitignore`. The docstring of `reference_generator.py` describes how the code of
+the extension is organised.
+
+##### Sources of the pages
+
+The pages are made from:
+
+- the texts written by hand in `docs/_ext/texts/`, copied as they are: the introduction of
+  each folder of stages (`synthesis/`, `data/`...) in `stages/<folder>.md`, the page of the
+  configuration file in `configuration.md` and the note at the top of the pages of the output
+  files in `outputs_note.md`;
+- the module docstring of each stage, rendered as Markdown;
+- the `configure` function of each stage, read without running the code: dependencies
+  (`context.stage(...)`), options and their default values (`context.config(...)`);
+- the comments of `config_full.yml`: the comment lines right above an option are its
+  description, starting with `##` (options written right below each other, without blank line, share the
+  comment above the first one), a comment at the end of its line gives its possible
+  values, and the `run` section lists the useful stages that users can run;
+- for the output files, the code itself: the files that each stage writes, their formats, the
+  conditions under which they are written, the names of their columns, the conditions under
+  which each column is present and the lineage of each column (where it is created,
+  modified and renamed, and the columns it is computed from, each with its own lineage,
+  back to the files it is read from or to the place where it is computed from nothing else);
+- `docs/_ext/outputs.yml`, which gives what the code cannot: a summary of each
+  output file, and one description per column, used in every file that has the column (its
+  format is explained at the top of the file). A column added to an output file thus
+  appears in the documentation at the next build, marked as "Not described yet" until it is
+  described in `outputs.yml`.
+
+##### When you add or change a stage
+
+- Write or update its module docstring, in Markdown: first a sentence saying what the stage
+  does, then optionally a few sentences on the method, and finally a paragraph starting with
+  `Output:` that describes what `execute` returns, or the files it writes to `output_path`.
+  For instance:
+
+  ```python
+  """
+  Selects the education locations from the BPE or from an external file,
+  depending on `education_location_source`.
+
+  Output: a GeoDataFrame of education locations, one row per location, with
+  columns `location_id`, `education_type`, `commune_id`, `weight`, `fake`
+  and `geometry`.
+  """
+  ```
+
+- Write or update the docstring of every utility module that you add or change (a module of
+  the folders of stages that has no `execute` function): it is shown next to the stages, with
+  the modules that import it.
+- Document every new option in `config_full.yml`, with a `##` comment line right above it.
+- Report every change in the default value of configuration options in `config_full.yml`.
+- If the stage writes files to `output_path`, add it to the `run` section of
+  `config_full.yml`, commented out if it should not run by default, and add its files to
+  `docs/_ext/outputs.yml`, with their names and a summary. A table is given by its
+  name without format (`persons`): its files in every format (`persons.csv`,
+  `persons.parquet`) are read from the code. Every file must be mentioned in the docstring
+  of the stage. When a file has a column that is not described yet, add its type and its
+  description to the `columns` section, once for all the files that have it.
+
+##### Checking the consistency
+
+To list the inconsistencies between the code, `config_full.yml` and the documentation
+(undocumented options or stages, unknown stage names in the pages, output files or columns
+that are not found in the code...), run from the root of the repository:
+
+```bash
+python docs/_ext/reference_generator.py . docs/references
+```
+
+or set `eqasim_reference_warnings = True` in `docs/conf.py` to get them as Sphinx warnings.

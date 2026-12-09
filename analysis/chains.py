@@ -1,3 +1,15 @@
+"""
+Turns the activities of the persons into activity chains, to compare the chains of the
+HTS and of the synthetic population.
+
+The chain of activities of each person is written with the initial of each purpose (for
+instance hwh for home, work, home), with its length; the activities must be sorted by
+person and in the order of the day. Only the purposes home, work, education, shop,
+leisure and other are supported: any other purpose, such as task or escort when
+`activity_purposes` includes it, raises an error. The module also defines the marginals
+over which the chains are compared.
+"""
+
 import pandas as pd
 import re
 

@@ -1,10 +1,21 @@
+"""
+Cleans the SIRENE establishments to obtain the active workplaces of the study area,
+with their number of employees and legal status.
+
+Keeps the active establishments (`etatAdministratifEtablissement` equal to `A`)
+that have a legal unit and are located in a municipality of the study area. With
+`exclude_no_employee`, establishments without employees or with an unknown
+headcount are removed too. The headcount class is translated into a minimum and a
+maximum number of employees (both 1 when the class is unknown or zero).
+
+Output: a DataFrame of establishments, one row per establishment, with columns
+`commune_id`, `minimum_employees`, `maximum_employees`, `ape` (main activity code),
+`siret` and `law_status` (legal category of the legal unit).
+"""
+
 import pandas as pd
 import numpy as np
 
-"""
-Clean the SIRENE enterprise census.
-"""
- 
 def configure(context):
     context.stage("data.sirene.raw_siren", ephemeral = True)
     context.stage("data.sirene.raw_siret", ephemeral = True)

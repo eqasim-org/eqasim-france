@@ -1,3 +1,15 @@
+"""
+Keeps only the EMP persons surveyed for trips.
+
+The persons without trip information (`number_of_trips = -1`) are removed, and the
+trips get an approximate Euclidean distance, computed as the routed distance
+divided by 1.3.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the
+columns of `data.hts.emp.filtered`, plus `euclidean_distance` (in meters) for
+trips.
+"""
+
 import numpy as np
 
 def configure(context):

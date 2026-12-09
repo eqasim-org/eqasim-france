@@ -1,12 +1,20 @@
+"""
+Loads the IRIS zones of the study area with their contours.
+
+Extracts the GeoPackage of IRIS contours from the `.7z` archive of `iris_path`,
+keeps the IRIS of `data.spatial.codes` and fails if one of them is missing. The
+municipality code 14581 of the 2024 edition is replaced by 14011, the code still
+used by the other data sets.
+
+Output: a GeoDataFrame of IRIS, one row per IRIS, with columns `commune_id`,
+`iris_id`, `geometry` (in `crs`), `departement_id` and `region_id`.
+"""
+
 import pandas as pd
 import geopandas as gpd
 import os
 import py7zr
 import glob
-
-"""
-Loads the IRIS zoning system.
-"""
 
 def configure(context):
     context.config("data_path")

@@ -60,6 +60,7 @@ examples, the code can be adapted to any other scenarios as well:
 - :ref:`lyon`
 - :ref:`nantes`
 - :ref:`corsica`
+- :ref:`bordeaux`
 
 Citing
 ------

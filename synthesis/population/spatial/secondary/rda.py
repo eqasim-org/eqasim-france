@@ -1,3 +1,11 @@
+"""
+Generic relaxation-discretization algorithm (RDA), which locates chains of activities so
+that the distances between them match sampled distances.
+
+The components specific to the pipeline are in
+`synthesis.population.spatial.secondary.components`.
+"""
+
 import numpy as np
 import numpy.linalg as la
 

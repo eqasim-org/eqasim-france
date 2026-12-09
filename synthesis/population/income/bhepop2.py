@@ -1,3 +1,19 @@
+"""
+Assigns a household income to each household with the Bhepop2 method, from the
+package of the same name, which fits the Filosofi income distributions of each
+household attribute.
+
+The method runs for each municipality of residence, with the distributions by
+household size and by family composition. When it fails for a municipality
+(e.g. missing distributions), the incomes are drawn from the global income
+deciles of the municipality, as in `synthesis.population.income.uniform`. The
+Filosofi incomes are yearly incomes per consumption unit: they are divided by
+12 and multiplied by the consumption units of the household.
+
+Output: a DataFrame with one row per household, with columns `household_id`,
+`household_income` (monthly household income) and `consumption_units`.
+"""
+
 import numpy as np
 import pandas as pd
 from synthesis.population.income.utils import income_uniform_sample, MAXIMUM_INCOME_FACTOR
@@ -5,12 +21,6 @@ from bhepop2.tools import add_household_size_attribute, add_household_type_attri
 from bhepop2.sources.marginal_distributions import QuantitativeMarginalDistributions
 from bhepop2.enrichment.bhepop2 import Bhepop2Enrichment
 from bhepop2.utils import PopulationValidationError, SourceValidationError
-
-"""
-This stage assigns a household income to each household of the synthesized
-population, using the method Bhepop2 described in the package of the same name.
-This method uses and fits the per-attribute distributions of Filosofi.
-"""
 
 INCOME_COLUMN = "income"
 

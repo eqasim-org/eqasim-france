@@ -1,3 +1,11 @@
+"""
+Draws household incomes from income deciles, for the income assignment stages.
+
+Each income is drawn in two steps: an interval between two consecutive deciles is
+uniformly drawn at random, then an income uniformly within it. The first interval
+starts at 0, and the last one ends at `MAXIMUM_INCOME_FACTOR` times the ninth decile.
+"""
+
 import numpy as np
 
 # used to evaluate maximum income value by multiplying it with the last decile value

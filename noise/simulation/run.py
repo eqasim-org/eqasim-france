@@ -1,3 +1,16 @@
+"""
+Runs the noise simulation of the cut scenario with matsim-noisemodelling.
+
+The tool imports the OSM buildings, runs the simulation with the reflection,
+distance and time bin parameters of the `noise.*` options, then exports the
+buildings and the results. If `noise.compute` is `maps`, noise maps are
+computed; otherwise the tool runs its default computation (the option default
+is `exposure`).
+
+Output: nothing is returned. matsim-noisemodelling writes its results to the
+`results` folder prepared by `noise.simulation.prepare`.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 from pathlib import Path
 import noise.runtime.noisemodelling as noisemodelling

@@ -1,3 +1,15 @@
+"""
+Writes the metadata of a pipeline run next to the output files.
+
+The version is read from `version.txt` at the repository root and the commit from git
+(`unknown` if git fails). The stage is validated against the version and the commit,
+so it runs again when either of them changes.
+
+Output: nothing is returned. Writes `{output_prefix}meta.json` to `output_path`, with
+keys `sampling_rate`, `hts`, `random_seed`, `created` (UTC time of the run, ISO
+format), `version` and `commit`.
+"""
+
 import os, datetime, json
 import subprocess as sp
 

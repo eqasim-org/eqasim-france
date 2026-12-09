@@ -1,3 +1,16 @@
+"""
+Builds the pt2matsim jar, used to create the MATSim road network and to map the
+public transport schedule onto it.
+
+The stage clones the `matsim-org/pt2matsim` GitHub repository on branch
+`pt2matsim_branch`, builds the shaded jar with Maven and checks it by
+generating a default OSM configuration (`test_config.xml`). Other stages call
+the `run` function of this module to execute a pt2matsim class.
+
+Output: the path of the jar relative to the stage cache directory,
+`pt2matsim/target/pt2matsim-<pt2matsim_version>-shaded.jar`.
+"""
+
 import os, os.path
 
 import matsim.runtime.git as git

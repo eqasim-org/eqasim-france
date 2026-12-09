@@ -1,11 +1,39 @@
+"""
+Cleans the EGT and converts it to the standard HTS format of the pipeline.
+
+New identifiers are created (the original ones are kept as `egt_household_id`,
+`egt_person_id` and `egt_trip_id`), the survey codes are translated into standard
+attributes, purposes and modes, and the trip times and purposes are made consistent
+with `data.hts.hts.fix_trip_times` and `data.hts.hts.fix_activity_types`. The
+persons with a trip without departure or arrival time are removed, with their trips
+and the households left without persons. If `use_urban_type` is set, each person
+gets the `urban_type` of the municipality of their household.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames, which keep
+the raw EGT columns and add:
+
+- households: `egt_household_id`, `household_id`, `household_weight`,
+  `household_size`, `departement_id`, `number_of_vehicles`, `number_of_bikes`,
+  `income_class` (-1 when unknown), `consumption_units` and, with
+  `use_urban_type`, `commune_id`;
+- persons: `egt_person_id`, `egt_household_id`, `household_id`, `person_id`,
+  `person_weight`, `age`, `sex`, `weekday`, `departement_id`, `employed`,
+  `studies`, `has_license`, `has_pt_subscription`, `trip_weight`,
+  `number_of_trips` (-1 for persons not surveyed for trips), `is_passenger`,
+  `socioprofessional_class` and, with `use_urban_type`, `commune_id` and
+  `urban_type`;
+- trips, one row per trip: `egt_person_id`, `egt_household_id`, `egt_trip_id`,
+  `person_id`, `household_id`, `trip_id`, `is_first_trip`, `is_last_trip`,
+  `origin_departement_id`, `destination_departement_id`, `following_purpose`,
+  `preceding_purpose`, `mode`, `euclidean_distance` (in meters),
+  `departure_time`, `arrival_time`, `trip_duration`, `activity_duration` (in
+  seconds) and `trip_weight`.
+"""
+
 from tqdm import tqdm
 import pandas as pd
 import numpy as np
 import data.hts.hts as hts
-
-"""
-This stage cleans the regional HTS.
-"""
 
 def configure(context):
     context.stage("data.hts.egt.raw")

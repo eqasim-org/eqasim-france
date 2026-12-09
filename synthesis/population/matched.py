@@ -1,3 +1,20 @@
+"""
+Attaches an observation of the household travel survey (HTS) to each person of
+the synthetic population, by statistical matching.
+
+Each person gets an HTS person drawn, with the HTS person weights, among those
+having the same values of the `matching_attributes` (by default sex, car
+ownership, age class, socioprofessional class and département). When fewer than
+`matching_minimum_observations` HTS persons share all the values, the last
+attributes are dropped one by one, and persons still unmatched are drawn from
+the whole HTS. Persons younger than `matching_minimum_age` are not matched.
+With `use_urban_type`, the persons get the `urban_type` of their household,
+so that it can be used as a matching attribute.
+
+Output: a DataFrame with one row per matched person, with columns `person_id`
+(synthetic person) and `hts_person_id` (matched HTS person).
+"""
+
 from tqdm import tqdm
 import itertools
 import numpy as np
@@ -8,11 +25,6 @@ import data.hts.egt.cleaned
 import data.hts.entd.cleaned
 
 import multiprocessing as mp
-
-"""
-This stage attaches obervations from the household travel survey to the synthetic
-population sample. This is done by statistical matching.
-"""
 
 INCOME_CLASS = {
     "egt": data.hts.egt.cleaned.calculate_income_class,

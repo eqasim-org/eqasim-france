@@ -20,9 +20,9 @@ correct departments or regions:
 You have several options for the Household Travel Survey (HTS):
 
 - Use a **national survey** (ENTD or EMP), as described in the
-  [Île-de-France case](../population/population_data.md#a-national-household-travel-survey-entd-2008).
+  [Île-de-France case](../population/population_data.md#6a-national-household-travel-survey-entd-2008).
 - Use a **dedicated implementation for a regional survey**
-  (see [specific cases](specific-cases) below).
+  (see [specific cases](#specific-cases) below).
 - Import any regional survey from
   [**Nemobi**](https://nemobi.lucasjavaudin.com/surveys.html).
 
@@ -63,6 +63,7 @@ following guides:
 ```{toctree}
 :titlesonly:
 
+bordeaux.md
 corsica.md
 lyon.md
 nantes.md

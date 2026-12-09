@@ -1,8 +1,20 @@
-import pandas as pd
+"""
+Defines the motorcycle types used in the simulation, with their HBEFA emission and
+CNOSSOS-EU noise classification.
 
+Besides a default motorcycle with average HBEFA attributes, types are created by
+engine size, technology and emission norm: two-stroke only up to 50 cc (split by
+maximum speed, 30 or 50 km/h), two- or four-stroke up to 125 cc and up to 250 cc
+(same HBEFA size `<=250cc`, different CNOSSOS categories), four-stroke only above
+250 cc.
+
+Output: a DataFrame of motorcycle types, one row per type, with columns `type_id`
+(for instance `motorcycle_gt_250cc_4S_euro_3_cnossos_4b`), `nb_seats`, `length`,
+`width`, `pce`, `mode`, `hbefa_cat`, `hbefa_tech`, `hbefa_size`, `hbefa_emission`
+and `cnossos_cat`.
 """
-This stage creates the various type of motorcycles needed for the simulation with HBEFA emissions
-"""
+
+import pandas as pd
 
 MOTORCYLE_SIZES = ["<=50cc", "<=125cc", "<=250cc", ">250cc"]
 

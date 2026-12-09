@@ -1,3 +1,16 @@
+"""
+Computes the weighted distribution of the commute distances to work and to education
+from the census origin-destination data.
+
+The distance of an origin-destination pair of municipalities is the distance between
+their centroids.
+
+Output: a dict with keys `work` and `education`. Each value is a DataFrame with one row
+per flow of `data.od.cleaned` (origin, destination and commute mode for work, or age
+range for education), sorted by distance, and columns `centroid_distance` and `cdf`
+(cumulative share of commuter weights).
+"""
+
 import pandas as pd
 import numpy as np
 

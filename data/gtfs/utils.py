@@ -1,3 +1,13 @@
+"""
+Reads, cuts, merges and writes GTFS public transport feeds.
+
+The feeds are cleaned when they are read. Cutting a feed keeps the stops located in an
+area, and the trips that serve at least two of them, without their stop times outside
+the area. Merging feeds renames the identifiers that a feed uses for other objects than
+the previous feeds, as well as the services of a feed that have several dates in
+`calendar_dates`, even when no other feed uses them.
+"""
+
 import zipfile, io
 import pandas as pd
 import geopandas as gpd

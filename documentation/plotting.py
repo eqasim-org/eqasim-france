@@ -1,3 +1,10 @@
+"""
+Common style of the figures of the documentation.
+
+The module defines the figure sizes, the colours of the data sources and the labels of
+the transport modes; `setup()` sets the matplotlib defaults of the figures.
+"""
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt

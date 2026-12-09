@@ -1,3 +1,20 @@
+"""
+Writes the MATSim population file: one person per synthetic person, with its
+attributes and one selected plan made of its activities and trips.
+
+Person attributes include `householdId`, `householdIncome`, `carAvailability`,
+`bikeAvailability`, the census and HTS identifiers, `hasPtSubscription`,
+`hasLicense`, `isPassenger`, `age`, `employed`, `sex`, `useMotorcycle` (when the
+population has a `use_motorcycle` column), `carAvail` (only for persons whose
+`car_availability` is `none`, set to `never`) and `vehicles` (the vehicle of the
+person per mode).
+Activities are located with `synthesis.population.spatial.locations` (home
+activities refer to the facility `home_<household_id>`), and legs carry the
+trip mode, departure time and travel time.
+
+Output: the file name `population.xml.gz`, written in the stage cache directory.
+"""
+
 import io, gzip
 import itertools
 

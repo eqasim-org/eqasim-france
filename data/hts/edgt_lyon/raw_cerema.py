@@ -1,14 +1,30 @@
+"""
+Loads the raw data of the Lyon household travel survey (EDGT 2015), in the version
+used with `edgt_lyon_source: cerema`.
+
+The households, persons and trips are read from fixed-width text files in the
+`edgt_lyon_2015` folder of `data_path`, with the column layouts read from the Excel
+dictionary `EDGT-AML-2015_Total_Dessin&Dictionnaire.xls`. The survey zones are read
+from the MapInfo file `EDGT_AML2015_ZF_GT.TAB`.
+
+Output: a tuple of four elements:
+
+- households (DataFrame): `MP2`, `ECH`, `COEM`, `M6`, `M7`, `M5`;
+- persons (DataFrame): `ECH`, `PER`, `PP2`, `PENQ`, `P3`, `P2`, `P4`, `P7`,
+  `P12`, `P10`, `P9`, `P5`, `COEP`, `COEQ`, `P1`;
+- trips (DataFrame): `ECH`, `PER`, `NDEP`, `DP2`, `D2A`, `D5A`, `D3`, `D4`, `D7`,
+  `D8`, `D8C`, `MODP`, `DOIB`, `DIST`;
+- zones (GeoDataFrame): all the columns of the zone file, of which `ZF__2015`
+  and `DepCom` are used later.
+"""
+
+# Adapted from the first implementation by Valentin Le Bescond (IFSTTAR Nantes).
+
 from pandas.core.frame import DataFrame
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 import os
-
-"""
-This stage loads the raw data of the specified HTS (EDGT Lyon).
-
-Adapted from the first implementation by Valentin Le Besond (IFSTTAR Nantes)
-"""
 
 def configure(context):
     context.config("data_path")

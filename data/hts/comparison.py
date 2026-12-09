@@ -1,11 +1,31 @@
+"""
+Compares various attributes between the EGT, the ENTD and the census, for the
+documentation of the pipeline.
+
+The filtered EGT and ENTD are combined, with their distance column (Euclidean or
+routed) renamed to `hts_distance`. Counts, shares and distributions are computed
+per survey, and the census is added for the age distribution and the shares of
+students and employed persons.
+
+Output: a dict with three entries:
+
+- `info`: a dict with one entry per source (`egt`, `entd`, `census`); for each
+  survey, a dict with the raw and weighted numbers of households, persons and
+  trips, the weighted number of trips per mobile person, the shares of students
+  and of employed persons and the number of activity chains; for the census, only
+  `share_of_students` and `share_of_employed`;
+- `distance_distribution`: a DataFrame with the weighted number of trips
+  (`trip_weight`) per survey (`hts`) and distance class (`distance_class`, from 0
+  for less than 1 km to 9 for 9 km and more, by steps of 1 km);
+- `age_distribution`: a DataFrame with the weighted number of persons
+  (`person_weight`) per source (`hts`, including `census`) and age class
+  (`age_class`, with upper bounds 14, 29, 44, 59 and 74 years).
+"""
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as tck
-
-"""
-Comparison of various attributes between EGT, ENTD and census.
-"""
 
 def configure(context):
     context.stage("data.hts.egt.filtered")

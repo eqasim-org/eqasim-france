@@ -13,4 +13,6 @@ This guide covers the following steps:
 
 simulation_data.md
 simulation_execution.md
+scenario_cutter.md
+../noise/noisemodelling.md
 ```

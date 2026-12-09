@@ -42,7 +42,7 @@ In particular, the dependencies contain the [synpp](https://github.com/eqasim-or
 
 Now let's have a look at `config.yml` in `/project/code`. This is likely the only file you will need to modify in case you don't plan to do any development. It contains, in particular, the paths that point to where to find the input data and where to put temporary caching data.
 
-In case you want to learn more about the structure of this configuration file, have a look at the documentation of [synpp](https://github.com/eqasim-org/synpp).
+The structure of this configuration file is described in {ref}`reference-configuration`, which also lists the stages that can be put in the `run` section; all the options of the `config` section are described in {ref}`reference-options`. The file is read by [synpp](https://github.com/eqasim-org/synpp), the library that runs the pipeline.
 
 To run the pipeline, open `config.yml` and set the following options. While relative parts with respect to the directory from where you will call the pipeline should work, we recommend setting absolute paths.
 
@@ -71,6 +71,14 @@ You should also set git into *long path mode* by calling:
 `git config --system core.longpaths true`
 :::
 
+Alternatively, you can run the pipeline as a container, with all dependencies pre-packaged:
+
+```{toctree}
+:titlesonly:
+
+../containers/containers.md
+```
+
 ## Checking the output
 
 After running, you should be able to see a couple of files in the output directory:
@@ -87,6 +95,9 @@ activities, but in the spatial *GPKG* format. Activities contain point
 geometries to indicate where they happen and the trips file contains line
 geometries to indicate origin and destination of each trip.
 - `ile_de_france_homes.gpkg` contains the places of residence of all households as point geometries.
+
+The columns of these files, and the data and stages they come from, are described in
+{ref}`outputs-population`.
 
 ## Updating the configuration
 
@@ -381,7 +392,7 @@ In particular, `home_locations.gpkg` contains either `building_id` or `tile_id`,
 
 When using buildings from BD-TOPO, there is additionally
 
-- `synthesis.locations.output.building` writes `buildings.gpkg`
+- `synthesis.locations.output.buildings` writes `buildings.gpkg`
 
 ### Activity purposes
 

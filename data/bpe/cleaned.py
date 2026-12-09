@@ -1,14 +1,27 @@
+"""
+Cleans the BPE facilities and assigns them an activity type, so that they can serve
+as locations for secondary and education activities.
+
+The `activity_type` (`task`, `leisure`, `shop`, `education`, `transport` or
+`other`) is derived from the prefix of the BPE type code. Municipality codes that
+are not in the study area are replaced following a fixed list of merged
+municipalities, to match the IRIS reference. Missing coordinates are sampled
+randomly in the IRIS of the facility, or in its municipality when the IRIS is
+unknown, and coordinates lying outside their municipality are resampled inside it
+(`bpe_random_seed`).
+
+Output: a GeoDataFrame of facilities, one row per facility, with columns
+`enterprise_id`, `activity_type`, `education_type` (the BPE type code `TYPEQU`),
+`commune_id`, `imputed` (true when the location was sampled), `x`, `y` (not
+reprojected), `weight` and `geometry` (point in `crs`). The `weight` is the BPE
+capacity (500 when missing) if `education_location_source` is not `bpe`, and 500 for
+all facilities otherwise.
+"""
+
 import numpy as np
 import shapely.geometry as geo
 import data.spatial.utils as spatial_utils
 import geopandas as gpd
-
-"""
-This stage cleans the enterprise census:
-  - Filter out enterprises that do not have a valid municipality or IRIS
-  - Assign coordinates randomly to enterprises that do not have coordinates
-  - Simplify activity types for all enterprises
-"""
 
 def configure(context):
     context.stage("data.bpe.raw")

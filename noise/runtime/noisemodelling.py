@@ -1,3 +1,16 @@
+"""
+Downloads and builds matsim-noisemodelling, the command line tool that computes
+noise from MATSim outputs with NoiseModelling.
+
+The stage clones `noisemodelling_repository` on branch `noisemodelling_branch`
+and builds it with the Gradle wrapper (tests skipped). Other stages call the
+`run` function of this module to start the Gradle `run` task with their
+arguments.
+
+Output: nothing is returned. The built project is in the folder
+`matsim-noisemodelling` of the stage cache directory.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 import os
 import shlex

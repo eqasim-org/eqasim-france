@@ -1,3 +1,16 @@
+"""
+Computes the distribution of the commute distances to work and to education over
+several synthetic populations generated with different random seeds.
+
+For each of the `acquisition_sample_size` populations, the euclidean distance in km
+between the home and the work (or education) location of each person is computed, and
+its quantiles are taken at 20 levels between 0 and 1.
+
+Output: a dict with keys `work` and `education`. Each value is a DataFrame with one row
+per quantile level and columns `cdf` (the level), `mean`, `min` and `max` (mean,
+minimum and maximum of the distance quantile over the populations).
+"""
+
 import pandas as pd
 import numpy as np
 import geopandas as gpd

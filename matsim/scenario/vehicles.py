@@ -1,3 +1,16 @@
+"""
+Writes the MATSim vehicles file, with the vehicle types and the vehicles of the
+synthetic population.
+
+Each vehicle type has its length, width and mode, a `CnossosCategory` attribute
+(noise emission category) and HBEFA engine attributes (vehicle category,
+technology, size class and emissions concept) for the emissions computation.
+Each vehicle refers to its type and has the attributes `critair`, `technology`,
+`age` and `euro`.
+
+Output: the file name `vehicles.xml.gz`, written in the stage cache directory.
+"""
+
 import io, gzip
 
 import numpy as np

@@ -1,3 +1,22 @@
+"""
+Maps the number of trips arriving in each cell of a 1 km grid, per age group and trip
+purpose, optionally comparing two synthetic populations.
+
+The studied population comes from the pipeline or, if `analysis_from_file` is true,
+from the trips, persons and activities files written with `output_prefix` in
+`output_path`; the compared population is always read from the files written with
+`comparison_file_prefix` (by default `output_prefix`). Trips are located at their
+destination activity and joined to the 1 km cells (`id_carr_1km`) of the 200 m grid
+`grid/grille200m_metropole.gpkg` of `data_path`, restricted to the study area. If both
+prefixes are equal, the maps show the trip counts of the studied population, otherwise
+the difference between the studied and the compared population.
+
+Output: nothing is returned. Writes one interactive Plotly map (HTML) per age group and
+purpose to the `compare_flow_volume` folder of `output_path`, named
+`{output_prefix}{group}_{purpose}.html`, where `group` is a label such as `Yrs:0-10`
+or `Yrs:75+`.
+"""
+
 import pandas as pd
 import geopandas as gpd
 import os
