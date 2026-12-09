@@ -195,7 +195,8 @@ config:
   ##   no trip and no enriched attributes
   # matching_minimum_age: 5
 
-  ## Add the INSEE urban type of the municipalities (urban_type_path) to the census and the HTS.
+  ## Add the INSEE urban type of the home municipality to the synthetic households, read from
+  ## urban_type_path, and to the HTS that support it.
   ## To match on it, add urban_type to matching_attributes.
   # use_urban_type: false
   # urban_type_path: urban_type/UU2020_au_01-01-2024.zip
@@ -205,7 +206,7 @@ config:
   ## "*default*" stands for the default list (see below).
   ## Any column present in both the census and the HTS can be used (age_class and any_cars
   ## are computed for the matching), for instance "professional_activity" with hts: nemobi.
-  ## "urban_type" can be used with use_urban_type: true.
+  ## "urban_type" can also be used, with use_urban_type: true.
   # matching_attributes: ["sex", "any_cars", "age_class", "socioprofessional_class", "departement_id"]
 
   ## list of attributes to enrich the persons from hts data
@@ -394,8 +395,8 @@ config:
   # eqasim_tag:
 
   ## pt2matsim parameters
-  # pt2matsim_version: 26.1
-  # pt2matsim_branch: v26.1
+  # pt2matsim_version: 26.12.1
+  # pt2matsim_branch: v26.12.1
 
   ## Git repository of matsim-noisemodelling, cloned to run the noise simulation
   # noisemodelling_repository: https://github.com/Symexpo/matsim-noisemodelling.git

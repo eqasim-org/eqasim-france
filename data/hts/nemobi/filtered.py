@@ -11,7 +11,7 @@ them are removed too; the trip check is skipped when the survey has no trip
 départements, such as the EMP 2019.
 
 Output: a tuple `(df_households, df_persons, df_trips)` of pandas DataFrames with
-the columns of `data.hts.mobisurvstd.cleaned`, checked with `data.hts.hts.check`.
+the columns of `data.hts.nemobi.cleaned`, checked with `data.hts.hts.check`.
 When persons are removed, their trips and the households left without persons are
 removed too.
 """

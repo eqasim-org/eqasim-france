@@ -305,7 +305,7 @@ columns:
     type: ""
     description: >-
       One column per attribute listed in `extra_enriched_attributes` (none by default):
-      columns of the persons table of MobiSurvStd, the only survey with which the option
+      columns of the persons table of Nemobi, the only survey with which the option
       works. Empty for the synthetic persons without HTS match.
   extra census attributes:
     option: census_attributes

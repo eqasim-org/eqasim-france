@@ -7,17 +7,15 @@ Households are identified by `CANTVILLE` and `NUMMI`; persons with `NUMMI` equal
 values (sex, professional activity, commute mode, housing type...). The
 socioprofessional class is taken from `GS`, with `Z` mapped to class 8 and retired
 persons set to class 7, to stay coherent with the 8 classes of the travel surveys.
-Extra raw columns can be copied with `census_attributes`, and the urban
-type of the municipality is added when `use_urban_type` is enabled.
+Extra raw columns can be copied with `census_attributes`.
 
 Output: a DataFrame of persons, one row per person, with columns `person_id`,
 `household_id`, `weight`, `iris_id`, `commune_id`, `departement_id`, `age`, `sex`,
 `couple`, `professional_activity`, `commute_mode`, `employed`, `studies`,
 `number_of_cars`, `number_of_motorcycles`, `number_of_vehicles`, `use_motorcycle`,
 `household_size`, `consumption_units`, `socioprofessional_class` and
-`housing_type`, followed by the `census_attributes` columns and, if
-`use_urban_type` is enabled, `urban_type`. Unknown IRIS and municipalities are set
-to `undefined`.
+`housing_type`, followed by the `census_attributes` columns. Unknown IRIS and
+municipalities are set to `undefined`.
 """
 
 import pandas as pd

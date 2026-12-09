@@ -4,7 +4,7 @@ to the rest of the pipeline under a common name.
 
 Each survey has its own chain of stages (raw, cleaned, filtered and, for most
 surveys, reweighted). This stage forwards the final stage of the chosen chain: the
-filtered stage for `mobisurvstd` and `egt`, the reweighted stage for `entd`,
+filtered stage for `nemobi` and `egt`, the reweighted stage for `entd`,
 `emp`, `edgt_lyon`, `edgt_44` and `emc2`.
 
 Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the
