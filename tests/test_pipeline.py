@@ -19,7 +19,7 @@ def run_population(data_path, tmpdir, hts, update = {}, stages = []):
         dict(descriptor = "synthesis.output"),
     ] + stages
 
-    synpp.run(stages, config, working_directory = cache_path)
+    results = synpp.run(stages, config, working_directory = cache_path)
 
     assert os.path.isfile("%s/ile_de_france_activities.csv" % output_path)
     assert os.path.isfile("%s/ile_de_france_persons.csv" % output_path)
@@ -49,7 +49,8 @@ def run_population(data_path, tmpdir, hts, update = {}, stages = []):
     assert expected_vehicles == len(pd.read_csv("%s/ile_de_france_vehicles.csv" % output_path, usecols = ["vehicle_id"], sep = ";"))
     assert expected_vehicle_types == len(pd.read_csv("%s/ile_de_france_vehicle_types.csv" % output_path, usecols = ["type_id"], sep = ";"))
 
-    return { "output_path": output_path }
+    # results of the requested stages, in the same order (the first one is synthesis.output)
+    return { "output_path": output_path, "results": results }
 
 def test_population_with_entd(data_path, tmpdir):
     run_population(data_path, tmpdir, "entd")
@@ -72,13 +73,44 @@ def test_population_with_bhepop2_income(data_path, tmpdir):
     })
 
 def test_population_with_urban_type(data_path, tmpdir):
-    run_population(data_path, tmpdir, "entd", { 
-        "use_urban_type": True, 
+    results = run_population(data_path, tmpdir, "entd", {
+        "use_urban_type": True,
         "matching_attributes": [
             "urban_type", "*default*"
         ],
         "matching_minimum_observations": 5
-    })
+    }, [
+        dict(descriptor = "synthesis.population.enriched"),
+        dict(descriptor = "synthesis.population.spatial.home.zones"),
+        dict(descriptor = "data.spatial.urban_type")
+    ])["results"]
+
+    df_persons, df_homes, df_urban_type = results[1:]
+
+    # Every person has an urban type
+    assert "urban_type" in df_persons
+    assert not df_persons["urban_type"].isna().any()
+
+    # The urban type of a household is the one of its home municipality, which is drawn
+    # in home.zones for households that the census does not locate by municipality
+    df_expected = pd.merge(
+        df_homes[["household_id", "commune_id"]].astype({ "commune_id": str }),
+        df_urban_type[["commune_id", "urban_type"]].astype({ "commune_id": str }),
+        on = "commune_id"
+    ).rename(columns = { "urban_type": "expected_urban_type" })
+
+    df_households = pd.merge(
+        df_persons[["household_id", "commune_id", "urban_type"]].drop_duplicates("household_id"),
+        df_expected[["household_id", "expected_urban_type"]],
+        on = "household_id"
+    )
+
+    assert len(df_households) == df_persons["household_id"].nunique()
+    assert (df_households["urban_type"].astype(str) == df_households["expected_urban_type"].astype(str)).all()
+
+    # The test data must contain households whose municipality is unknown in the census
+    # Otherwise the previous part does not check anything
+    assert (df_households["commune_id"] == "undefined").any()
 
 def test_population_with_urban_type_and_egt(data_path, tmpdir):
     run_population(data_path, tmpdir, "egt", { 
