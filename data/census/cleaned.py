@@ -30,9 +30,6 @@ def configure(context):
 
     context.config("with_motorcycles", False)
 
-    if context.config("use_urban_type", False):
-        context.stage("data.spatial.urban_type")
-
     context.config("census_attributes", [])
 
 def execute(context):
@@ -191,16 +188,5 @@ def execute(context):
 
     # cleanup
     df = df[selected_attributes]
-
-    if context.config("use_urban_type"):
-        df_urban_type = context.stage("data.spatial.urban_type")[[
-            "commune_id", "urban_type"
-        ]]
-
-        # Impute urban type
-        df = pd.merge(df, df_urban_type, on = "commune_id", how = "left")
-        df.loc[df["commune_id"] == "undefined", "urban_type"] = "none"
-        df["commune_id"] = df["commune_id"].astype("category")
-        assert ~np.any(df["urban_type"].isna())
 
     return df
