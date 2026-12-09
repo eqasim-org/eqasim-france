@@ -285,6 +285,7 @@ The pages are made from:
   the folders of stages that has no `execute` function): it is shown next to the stages, with
   the modules that import it.
 - Document every new option in `config_full.yml`, with a `##` comment line right above it.
+- Report every change in the default value of configuration options in `config_full.yml`.
 - If the stage writes files to `output_path`, add it to the `run` section of
   `config_full.yml`, commented out if it should not run by default, and add its files to
   `docs/_ext/outputs.yml`, with their names and a summary. A table is given by its

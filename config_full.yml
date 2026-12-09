@@ -1,6 +1,9 @@
 ## Synthetic population pipeline for France
 ## based on the synpp package
 
+# In the config section below, the options that are commented out are written with
+# their default value, unless stated otherwise.
+
 # This is the path to a directory where the pipeline can store temporary data
 working_directory: /path/to/my/cache
 
@@ -110,7 +113,7 @@ config:
   # nemobi:
     ## path to the zipfile / directory where the HTS to be read by Nemobi is located,
     ## relative to `data_path`
-    # path: my_survey.zip
+    # path: my_survey.zip # None (by default)
 
 
   ##################
@@ -119,11 +122,12 @@ config:
 
   ## Select regions by INSEE codes (an empty list applies no filter).
   ## Cumulates with `departments` filter.
-  # regions: [] # 01 (Guadeloupe), 02 (Martinique), 03 (Guyane), 04 (La Réunion), 06 (Mayotte),
-  #             # 11 (Île-de-France), 24 (Centre-Val de Loire), 27 (Bourgogne-Franche-Comté),
-  #             # 28 (Normandie), 32 (Hauts-de-France), 44 (Grand Est), 52 (Pays de la Loire),
-  #             # 53 (Bretagne), 75 (Nouvelle-Aquitaine), 76 (Occitanie),
-  #             # 84 (Auvergne-Rhône-Alpes), 93 (Provence-Alpes-Côte d'Azur), 94 (Corse)
+  ## [11] (Île-de-France) by default.
+  regions: [] # 01 (Guadeloupe), 02 (Martinique), 03 (Guyane), 04 (La Réunion), 06 (Mayotte),
+              # 11 (Île-de-France), 24 (Centre-Val de Loire), 27 (Bourgogne-Franche-Comté),
+              # 28 (Normandie), 32 (Hauts-de-France), 44 (Grand Est), 52 (Pays de la Loire),
+              # 53 (Bretagne), 75 (Nouvelle-Aquitaine), 76 (Occitanie),
+              # 84 (Auvergne-Rhône-Alpes), 93 (Provence-Alpes-Côte d'Azur), 94 (Corse)
 
   ## Select departments by number (an empty list applies no filter).
   ## Cumulates with `regions` filter.
@@ -472,7 +476,8 @@ config:
   # projection_path: projections/donnees_detaillees_departementales.zip
   # projection_scenario: Central # Central, EDV_basse, EDV_haute, Fec_basse, Fec_haute, Mig_basse,
   #                              # Mig_haute, Pop_agee, Pop_basse, Pop_haute, Pop_jeune
-  # projection_year: 2030
+  #                              # None (by default)
+  # projection_year: 2030 # None (by default)
 
   ## Vehicles
 
