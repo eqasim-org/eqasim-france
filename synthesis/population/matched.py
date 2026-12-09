@@ -35,7 +35,7 @@ def configure(context):
     context.stage("synthesis.population.income.selected")
 
     if context.config("use_urban_type", False):
-        context.stage("synthesis.population.spatial.home.zones")
+        context.stage("synthesis.population.spatial.home.urban_type")
 
     context.config("hts")
     context.stage("data.hts.processed", alias = "hts")
@@ -208,7 +208,7 @@ def execute(context):
         df_source["any_cars"] = df_source["number_of_vehicles"] > 0
 
     if context.config("use_urban_type"):
-        df_urban_type = context.stage("synthesis.population.spatial.home.zones")[["household_id", "urban_type"]]
+        df_urban_type = context.stage("synthesis.population.spatial.home.urban_type")[["household_id", "urban_type"]]
         df_target = pd.merge(df_target, df_urban_type, on = "household_id")
 
     # Perform statistical matching

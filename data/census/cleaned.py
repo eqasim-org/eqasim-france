@@ -173,7 +173,4 @@ def execute(context):
     # cleanup
     df = df[selected_attributes]
 
-    # The urban type is imputed in synthesis.population.spatial.home.zones, as the municipality
-    # is not known here for households living in municipalities without IRIS.
-
     return df
