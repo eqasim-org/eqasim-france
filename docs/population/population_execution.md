@@ -336,6 +336,45 @@ The default model finds viable locations by secondary activity type such that th
 
 This model (with weights being based on location density) can be activated by setting the `chain_solver` to `force_model`.
 
+### Imputing home zones based on census dwellings
+
+The census does not provide the home zone of all households. Two cases need to be distinguished:
+
+- For households that live in a municipality which is not covered by IRIS, the municipality is not known, only the department and the canton (*canton-ou-ville*).
+- For households that live in an IRIS with less than 200 inhabitants, only the municipality is known.
+
+By default, the pipeline draws a municipality without IRIS from the whole department of the household in the first case, and an IRIS with less than 200 inhabitants from the municipality in the second case. In both cases, the zones are weighted by their population.
+
+Alternatively, the zones can be imputed based on the census dwellings (*Logements ordinaires*). In contrast to the individuals, the dwellings are located by IRIS, including those with less than 200 inhabitants, and by municipality if it is not covered by IRIS. To use this approach, two additional data sets need to be made available (see [Gathering the data](population_data.md)), and the option needs to be activated:
+
+```yaml
+config:
+  home_zone_imputation: dwellings # default is population
+```
+
+The process works as follows:
+
+- In the first case, the candidates are the municipalities without IRIS of the canton of the household, and no longer of the whole department. The department is only used if the canton is not found in the geographic reference table.
+- In the second case, the candidates are the IRIS with less than 200 inhabitants of the municipality, as before.
+- The candidates are weighted by their number of main residences (using the dwelling weights) that have the same attributes as the household. Hence, a household living in a detached house from the 1970s is located in a zone proportionally to the number of such houses.
+
+The following attributes of the household and its dwelling are available in both data sets: `housing_type`, `construction_period`, `household_size_class`, `rooms_class`, and `number_of_cars_class`. As combining many attributes leads to few or no observed dwellings among the candidates, the attributes are defined in levels. The first level for which a minimum number of dwellings is observed among the candidates is used. The levels and the minimum can be configured, the following values are the default:
+
+```yaml
+config:
+  home_zone_imputation_levels:
+    - [housing_type, construction_period, household_size_class, rooms_class]
+    - [housing_type, construction_period, household_size_class]
+    - [housing_type, construction_period]
+    - [housing_type]
+    - [] # all main residences
+  home_zone_imputation_minimum_observations: 10
+```
+
+If none of the levels is applicable, the candidates are weighted by their population, as in the default approach. This is also the case for persons that are not living in an ordinary dwelling, as they are not covered by the census dwellings. The pipeline reports how many households are imputed on each level, and how the resulting number of households per zone compares to the number of main residences.
+
+**Attention**: This process is a statistical matching between two independent and anonymized data sets. They do not share any identifier, and no individual household is linked to an individual dwelling: a household is only located where dwellings of the same kind are frequent.
+
 ### Matching home locations by housing type
 
 By default, the home allocation algorithm gathers all persons that are supposed to live in municipality *M* and then finds all housing units inside this municipality *M*. Each person is then assigned a randomly drawn housing unit. Note that one housing unit represents one appartment or individual home, each building can have multiple units.
@@ -358,6 +397,38 @@ This process covers some edge cases:
 - In the current version of BD-TOPO, there is no housing information for Ardennes. The result of both processes is equivalent.
 
 **Attention**: This process does not ensure that in a building with one housing unit there is really only one household assigned. The opposite is true: With a high probability we make sure that a household that, according to the census, should live in a single home is assigned to a single home building!
+
+### Matching home locations by construction period
+
+The census also describes when the building of each household has been completed (variable `ACHLR`), and BD TOPO provides the date at which a building has appeared (attribute `date_d_apparition`). Both can be used to assign households to buildings of the corresponding construction period:
+
+```yaml
+config:
+  use_construction_period: true # default is false
+  construction_period_tolerance: 1 # default
+```
+
+The construction periods are those of the census: before 1919, 1919 to 1945, 1946 to 1970, 1971 to 1990, 1991 to 2005, 2006 to 2019, and 2020 or later. The matching is applied after the processes described above, and it can be combined with `use_housing_type`:
+
+- We perform the random assignment of home locations as before, including the matching by housing type if it is activated.
+- For every construction period, we then override the home locations of the respective households by drawing from the location candidates of the same period, weighted as before.
+- If `use_housing_type` is activated, the households are first drawn from the candidates that have the same construction period *and* the same housing type (1, 2, or 3+ housing units).
+
+If no candidate is available in the zone of the household, the following fallbacks are applied in this order:
+
+1. Candidates of the same construction period, whatever their housing type (only relevant in combination with `use_housing_type`).
+2. Candidates of an adjacent construction period (for instance, 1919 to 1945 and 1971 to 1990 for a household living in a building from 1946 to 1970), first with the same housing type, then whatever their housing type. The option `construction_period_tolerance` defines how many periods before and after are examined, the closest ones first. The fallback is deactivated by setting the option to `0`.
+3. The home location from the first step is kept.
+
+The pipeline reports how many households have been assigned on each of these levels. The following edge cases should be considered:
+
+- The construction dates in BD TOPO are incomplete, and the coverage varies between departments. The share of residential buildings without a date is reported when loading the data. These buildings are not removed: they remain candidates in the first step of the process, hence for the households that fall back to it.
+- Persons that are not living in an ordinary dwelling have no construction period in the census. Their home location from the first step is kept.
+- The date in BD TOPO refers to the building, while the census refers to the dwelling and is declared by the inhabitants. The two sources do not always agree, especially for old buildings, for which the date is often approximate.
+- Homes that are generated at the centroid of zones without any building have no construction period.
+- The option is not available with `home_location_source: tiles`, as no building information is known in that case.
+
+When the option is activated, the `construction_period` of the census is written out as an attribute of the households.
 
 ### Writing location identifiers to the output
 
