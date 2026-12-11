@@ -35,5 +35,5 @@ dependencies = [
 ]
 
 [tool.uv]
-# kaleido 0.2.1.post1 only ships a linux armv7l wheel
-constraint-dependencies = ["kaleido==0.2.1"]
+# bhepop2 hard-requires kaleido, only used by bhepop2.analysis.write_image (not called by Eqasim)
+override-dependencies = ["kaleido; sys_platform == 'never'"]
