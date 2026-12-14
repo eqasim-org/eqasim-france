@@ -14,6 +14,9 @@ def configure(context):
 
     context.stage("data.hts.processed", alias = "hts")
 
+    if context.config("use_urban_type", False):
+        context.stage("synthesis.population.spatial.home.urban_type")
+
 ATTRIBUTE_FALLBACK = {
     "hts_household_id": { "type": int, "fill": -1 },
     "hts_person_id": { "type": int, "fill": -1 },
@@ -32,6 +35,11 @@ def execute(context):
     initial_size = len(df_population)
     initial_person_ids = len(df_population["person_id"].unique())
     initial_household_ids = len(df_population["household_id"].unique())
+
+    # Attach urban type, if requested
+    if context.config("use_urban_type"):
+        df_urban_type = context.stage("synthesis.population.spatial.home.urban_type")
+        df_population = pd.merge(df_population, df_urban_type, on="household_id", how="left")
 
     # Attach person and household attributes from HTS
     df_hts_households, df_hts_persons, _ = context.stage("hts")
