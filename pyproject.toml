@@ -36,4 +36,4 @@ dependencies = [
 
 [tool.uv]
 # bhepop2 hard-requires kaleido, only used by bhepop2.analysis.write_image (not called by Eqasim)
-override-dependencies = ["kaleido; sys_platform == 'never'"]
+exclude-dependencies = ["kaleido"]
