@@ -298,6 +298,20 @@ def main(config_path: Annotated[Path, typer.Argument(help = HELP_CONFIG_PATH)],
             "{}/{}".format(data_path, urban_type_path),
         )
 
+    if config["config"].get("home_zone_imputation", "population") == "dwellings":
+        # Only needed if the home zones are imputed based on the census dwellings
+        registry.register(
+            "Census dwellings (RP 2022)",
+            "https://www.insee.fr/fr/statistiques/fichier/8647099/RP2022_logemt.parquet",
+            config["config"].get("census_dwellings_path", "rp_2022/RP2022_logemt.parquet")
+        )
+
+        registry.register(
+            "Cantons (2024)",
+            "https://www.insee.fr/fr/statistiques/fichier/7671844/table-appartenance-geo-communes-2024.zip",
+            config["config"].get("cantons_path", "codes_2024/table-appartenance-geo-communes-2024.zip")
+        )
+
     if "matsim.output" in config["run"] or config["config"].get("mode_choice", False):
         dom_tom_regions = ["01", "02", "03", "04", "06"]
         osm_by_region = {

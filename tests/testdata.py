@@ -52,6 +52,10 @@ def create(output_path):
     - 1B013, 1B014, 1B018, 1B019
     - 2D007, 2D008, 2D012, 2D013
 
+    The municipalities of each row of a department form a canton, e.g. 1A001 to 1A005
+    are the canton 1A01. The department 1C is not divided, all its municipalities
+    belong to the pseudo-canton 1C99.
+
     The scenario cutter shape is a square of 5km x 5km, which is located in the center
     of the two regions, containing part (25%) of the following municipalities :
 
@@ -637,12 +641,14 @@ def create(output_path):
     random = np.random.default_rng(73523)
 
     persons = []
+    person_municipalities = []
 
     for household_index in range(CENSUS_HOUSEHOLDS):
         household_id = household_index
 
         iris = df["iris"].iloc[random.integers(len(df))]
         department = iris[:2]
+        person_municipalities += [iris[:5]] * CENSUS_HOUSEHOLD_MEMBERS
         if iris.endswith("0000"):
             iris = iris[:-4] + "XXXX"
 
@@ -685,7 +691,72 @@ def create(output_path):
     print("Hash", "df_persons", pd.util.hash_pandas_object(df_persons, index = True).sum())
     assert pd.util.hash_pandas_object(df_persons, index = True).sum() == 7247169812493478674
 
+    # Construction period of the dwelling, which is the same for all household members.
+    # It is drawn from a separate random stream to keep the fixtures above constant.
+    random_dwellings = np.random.default_rng(9521)
+
+    df_persons["ACHLR"] = np.repeat(random_dwellings.choice(
+        ["1", "2", "3", "4", "5", "6", "7", "Z"], CENSUS_HOUSEHOLDS,
+        p = [0.1, 0.1, 0.3, 0.25, 0.1, 0.05, 0.02, 0.08]
+    ), CENSUS_HOUSEHOLD_MEMBERS)
+
+    # The canton of the household is always known, even if the municipality is not.
+    # The census does not detail the department 1C (see the cantons below).
+    df_persons["CANTVILLE"] = [
+        get_canton(municipality) if not municipality.startswith("1C") else "1CZZ"
+        for municipality in person_municipalities]
+
+    df_persons["INPER"] = str(CENSUS_HOUSEHOLD_MEMBERS)
+
     df_persons.to_parquet("%s/rp_2022/RP2022_indcvi.parquet" % output_path)
+
+    # Data set: Cantons
+    # Required attributes: CODGEO, CANOV
+    print("Creating cantons ...")
+
+    df_cantons = df_codes[["DEPCOM", "DEP"]].drop_duplicates().rename(columns = { "DEPCOM": "CODGEO" })
+    df_cantons["CANOV"] = df_cantons["CODGEO"].apply(get_canton)
+
+    with zipfile.ZipFile("%s/codes_2024/table-appartenance-geo-communes-2024.zip" % output_path, "w") as archive:
+        with archive.open("table-appartenance-geo-communes-2024.xlsx", "w") as f:
+            df_cantons.to_excel(f, sheet_name = "COM", startrow = 5, index = False)
+
+    # Data set: Census dwellings
+    # Required attributes: COMMUNE, ARM, IRIS, CATL, IPONDL, TYPC, ACHL, INPER, NBPI, VOIT
+    print("Creating census dwellings ...")
+    random_dwellings = np.random.default_rng(3377)
+
+    # More dwellings are observed in the municipalities without IRIS, as they are larger
+    df_dwellings = df[["municipality", "iris"]].copy()
+    df_dwellings = df_dwellings.iloc[np.repeat(np.arange(len(df_dwellings)), np.where(
+        df_dwellings["municipality"].isin(WITH_IRIS), 40, 200))].reset_index(drop = True)
+    observations = len(df_dwellings)
+
+    # Houses are located in the zones with an odd number, appartments in the others
+    f_houses = df_dwellings["iris"].str[-1].astype(int).values % 2 == 1
+    f_houses[~df_dwellings["municipality"].isin(WITH_IRIS)] = df_dwellings["municipality"].str[-1].astype(int).values[
+        ~df_dwellings["municipality"].isin(WITH_IRIS)] % 2 == 1
+
+    df_dwellings = pd.DataFrame({
+        "COMMUNE": df_dwellings["municipality"].values, "ARM": "ZZZZZ",
+        "IRIS": np.where(df_dwellings["municipality"].isin(WITH_IRIS), df_dwellings["iris"], "ZZZZZZZZZ"),
+        "CATL": random_dwellings.choice(["1", "2", "3", "4"], observations, p = [0.85, 0.02, 0.08, 0.05]),
+        "IPONDL": random_dwellings.random(observations) * 4.0 + 1.0,
+        "TYPC": np.where(f_houses, random_dwellings.choice(["1", "2"], observations), "3"),
+        "ACHL": random_dwellings.choice([
+            "A11", "A12", "B11", "B12", "C100", "C106", "C112", "C119", "C2021"
+        ], observations, p = [0.1, 0.1, 0.3, 0.25, 0.1, 0.04, 0.04, 0.04, 0.03]),
+        "INPER": random_dwellings.choice(["1", "2", "3", "4", "5", "6"], observations, p = [0.1, 0.1, 0.6, 0.1, 0.05, 0.05]),
+        "NBPI": random_dwellings.choice(["01", "02", "03", "04", "05", "06"], observations, p = [0.2, 0.2, 0.2, 0.2, 0.1, 0.1]),
+        "VOIT": random_dwellings.choice(["0", "1", "2", "3"], observations),
+    })
+
+    # Households are only described for main residences
+    f_main = df_dwellings["CATL"] == "1"
+    df_dwellings.loc[~f_main, "INPER"] = "Y"
+    df_dwellings.loc[~f_main, "VOIT"] = "X"
+
+    df_dwellings.to_parquet("%s/rp_2022/RP2022_logemt.parquet" % output_path)
 
     # Data set: commute flows
     print("Creating commute flows ...")
@@ -760,6 +831,18 @@ def create(output_path):
 
     print("Hash", "df_bdtopo", pd.util.hash_pandas_object(df_bdtopo, index = True).sum())
     assert pd.util.hash_pandas_object(df_bdtopo, index = True).sum() == 11745417358469153345
+
+    # Construction dates of the buildings, some of which are not known. They are
+    # drawn from a separate random stream to keep the fixtures above constant.
+    random_dates = np.random.default_rng(6143)
+
+    construction_years = random_dates.choice(
+        [1850, 1930, 1960, 1980, 2000, 2010, 2021], observations,
+        p = [0.1, 0.1, 0.3, 0.3, 0.1, 0.07, 0.03])
+
+    df_bdtopo["date_d_apparition"] = pd.to_datetime(
+        pd.Series(construction_years, index = df_bdtopo.index).astype(str) + "-01-01")
+    df_bdtopo.loc[random_dates.random(observations) < 0.1, "date_d_apparition"] = pd.NaT
 
     os.mkdir("{}/bdtopo_idf".format(output_path))
     df_bdtopo.to_file("{}/bdtopo_idf/content.gpkg".format(output_path), layer = "batiment")
@@ -1172,6 +1255,14 @@ def create(output_path):
 
     df_2rm.to_csv("%s/2rm/2rm-detail-diffusion.csv" % output_path, sep = ";", encoding="cp1252", index = False)
 
+
+def get_canton(municipality):
+    # The municipalities of each row of a department form a canton, apart
+    # from the department 1C, which is one pseudo-canton
+    if municipality.startswith("1C"):
+        return "1C99"
+
+    return "%s%02d" % (municipality[:2], (int(municipality[2:]) - 1) // 5 + 1)
 
 def hash_file(file):
     hash = hashlib.md5()

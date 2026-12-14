@@ -165,6 +165,22 @@ The French adresses database is available on data.gouv.fr :
 - Copy the *gz* files into `data/ban_idf`.
 
 
+## 12) *(Optional)* Census dwellings (RP 2022) and cantons
+
+These two data sets are only needed if the home zones of the households are imputed based on the census dwellings (`home_zone_imputation: dwellings`, see [Imputing home zones based on census dwellings](population_execution.md#imputing-home-zones-based-on-census-dwellings)).
+
+The census dwellings describe the dwellings of France by IRIS and municipality. They are available from INSEE:
+
+- [Census dwellings](https://www.insee.fr/fr/statistiques/8647099)
+- Download the data set *Logements ordinaires* in **parquet** format.
+- Copy the *parquet* file into the folder `data/rp_2022`
+
+The geographic reference table of INSEE establishes the connection between the municipalities and their canton (*canton-ou-ville*):
+
+- [Geographic reference table](https://www.insee.fr/fr/information/7671844)
+- Download the **2024** edition (*Table d'appartenance géographique des communes au 1er janvier 2024*) as a *zip* file. It must describe the same geography as the census data.
+- Copy the *zip* file into `data/codes_2024`.
+
 ## Overview
 
 Your folder structure should now have at least the following files:
@@ -202,6 +218,10 @@ Your folder structure should now have at least the following files:
 - `data/ban_idf/adresses-92.csv.gz`
 - `data/ban_idf/adresses-93.csv.gz`
 - `data/ban_idf/adresses-94.csv.gz`
+
+In case you are imputing the home zones based on the census dwellings, the following files should also be in place:
+- `data/rp_2022/RP2022_logemt.parquet`
+- `data/codes_2024/table-appartenance-geo-communes-2024.zip`
 
 In case you are using the National Person Mobility Survey (EMP) or the Regional household travel survey (EGT), the following files should also be respectively in place:
 - `data/emp_2019/emp_2019_donnees_individuelles_anonymisees_novembre2024.zip`

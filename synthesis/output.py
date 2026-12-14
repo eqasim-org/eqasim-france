@@ -29,6 +29,7 @@ def configure(context):
     context.config("extra_enriched_attributes", [])
     context.config("census_attributes", [])
     context.config("use_housing_type", False)
+    context.config("use_construction_period", False)
 
     if context.config("mode_choice", False):
         context.stage("matsim.simulation.prepare")
@@ -147,6 +148,9 @@ def execute(context):
 
     if context.config("use_housing_type"):
         columns.append("housing_type")
+
+    if context.config("use_construction_period"):
+        columns.append("construction_period")
 
     for attribute in context.config("census_attributes"):
         if attribute.get("scope", "person") == "household":
