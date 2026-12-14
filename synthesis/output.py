@@ -18,6 +18,7 @@ def configure(context):
     context.stage("synthesis.vehicles.vehicles")
 
     context.stage("synthesis.population.spatial.locations")
+    context.stage("synthesis.population.spatial.primary.home_office")
 
     context.stage("documentation.meta_output")
 
@@ -319,3 +320,12 @@ def execute(context):
     if "geoparquet" in output_formats:
         path = "%s/%strips.geoparquet" % (output_path, output_prefix)
         df_spatial.to_parquet(path)
+
+    # write home office
+    df_home_office = context.stage("synthesis.population.spatial.primary.home_office")
+    if "csv" in output_formats:
+        path = "%s/%shome_office.csv" % (output_path, output_prefix)
+        df_home_office.to_csv(path, sep=";", index = False)
+    if "parquet" in output_formats:
+        path = "%s/%shome_office.parquet" % (output_path, output_prefix)
+        df_home_office.to_parquet(path)

@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import geopandas as gpd
+
 from .candidates import EDUCATION_MAPPING
 
 def configure(context):
@@ -9,6 +10,7 @@ def configure(context):
     context.stage("synthesis.population.spatial.home.locations")
     context.stage("synthesis.locations.work")
     context.stage("synthesis.locations.education")
+    context.stage("synthesis.population.spatial.primary.home_office")
 
     context.config("education_location_source", "bpe")
 
@@ -117,6 +119,13 @@ def execute(context):
 
     # Assign destinations
     df_work = process(context, "work", df_work, df_work_candidates)
+    df_home_office = context.stage("synthesis.population.spatial.primary.home_office")
+    df_home_office = df_home_office[df_home_office["home_office"]].drop(columns="home_office")
+    df_persons_indexed = df_persons.set_index("person_id")
+    df_work = df_work[~df_work["person_id"].isin(df_home_office["person_id"])]
+    df_home_office["household_id"] = df_home_office["person_id"].map(df_persons_indexed["household_id"])
+    df_home_office = df_home_office.merge(df_home, on="household_id").drop(columns="household_id")
+    df_work = gpd.GeoDataFrame(pd.concat([df_work, df_home_office]), crs=df_work.crs)
     if context.config("education_location_source") == 'bpe':
         df_education = process(context, "education", df_education, df_education_candidates)
     else :
