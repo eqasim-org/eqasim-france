@@ -33,6 +33,12 @@ def execute(context):
         ]
     )
 
+    # Remove persons for which at least 1 trip does not arrive after its departure. Such trips
+    # (e.g., a few in EMP 2019) leave no time to travel the distance between the locations.
+    remove_ids |= set(
+        df_trips.filter(pl.col("arrival_time") <= pl.col("departure_time"))["person_id"]
+    )
+
     # Remove persons for which at least 1 trip has NULL origin or destination purpose.
     remove_ids |= set(
         df_trips.filter(
