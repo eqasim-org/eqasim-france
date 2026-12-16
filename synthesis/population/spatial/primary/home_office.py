@@ -3,6 +3,7 @@ import pandas as pd
 import geopandas as gpd
 import pickle
 import polars as pl
+import glob
 
 def configure(context):
     context.stage("synthesis.population.spatial.primary.candidates")
@@ -225,6 +226,18 @@ def get_base_work(context):
     df_work = process(context, "work", df_work, df_work_candidates)
     return df_work
 
+
+def find_iris(path):
+    candidates = sorted(list(glob.glob("{}/*.7z".format(path))))
+
+    if len(candidates) == 0:
+        raise RuntimeError("IRIS data is not available in {}".format(path))
+
+    if len(candidates) > 1:
+        raise RuntimeError("Multiple candidates for IRIS are available in {}".format(path))
+
+    return candidates[0]
+
 def get_municipalities(context):
 
     import tempfile
@@ -233,7 +246,7 @@ def get_municipalities(context):
     import geopandas as gpd
     import py7zr
 
-    input_path = "/home/tkchouaki/repos/gitlabIrt/liaison/egp-cleaning/resources/iris/CONTOURS-IRIS_3-0__GPKG_LAMB93_FXX_2025-01-01.7z"
+    input_path = find_iris("%s/%s" % (context.config("data_path"), "iris_2025"))
 
     with tempfile.TemporaryDirectory() as directory:
         with py7zr.SevenZipFile(input_path) as archive:
