@@ -282,7 +282,7 @@ def get_municipalities(context):
 
 
 def get_density(context):
-    input_density_path = "/home/tkchouaki/repos/gitlabIrt/liaison/egp-cleaning/resources/density/fichier_diffusion_2026.xlsx"
+    input_density_path = "%s/density/fichier_diffusion_2026.xlsx" % context.config("data_path")
 
 
     df_municipalities = get_municipalities(context)
