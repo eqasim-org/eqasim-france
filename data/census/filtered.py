@@ -1,11 +1,17 @@
+"""
+Keeps the census persons who live in the requested departments and checks that
+their municipality and IRIS belong to the study area.
+
+Fails if a municipality or an IRIS of these persons (other than `undefined`) is not
+in the spatial codes of the study area.
+
+Output: a DataFrame of persons with the same columns as `data.census.cleaned`,
+restricted to the requested departments.
+"""
+
 from tqdm import tqdm
 import pandas as pd
 import numpy as np
-
-"""
-This stage filters out census observations which live or work outside of
-Île-de-France.
-"""
 
 def configure(context):
     context.stage("data.census.cleaned")

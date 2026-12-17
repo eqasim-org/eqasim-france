@@ -1,3 +1,13 @@
+"""
+Splits the daily schedule of each person into problems solved by the location
+assignment of the secondary activities.
+
+The schedule is cut at every activity whose location is already known (home, work,
+education). Each piece that contains secondary activities (shopping, leisure...) becomes
+a problem. Solving it means finding locations for these activities, knowing the
+locations at the ends of the piece, if there are any.
+"""
+
 import numpy as np
 import pandas as pd
 

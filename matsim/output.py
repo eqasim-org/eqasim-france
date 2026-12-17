@@ -1,3 +1,25 @@
+"""
+Copies the generated MATSim scenario, and optionally the detailed network and
+the eqasim-java jar, to the output folder.
+
+The scenario files are taken from the cache directory of
+`matsim.simulation.prepare`. Unless `run_matsim` is disabled, the short test
+simulation of `matsim.simulation.run` must succeed first.
+
+Output files, written to `output_path` with the `output_prefix` prefix:
+- `config.xml`: the MATSim configuration;
+- `population.xml.gz`, `households.xml.gz`, `facilities.xml.gz` and
+  `vehicles.xml.gz`: the synthetic demand and its vehicles;
+- `network.xml.gz`, `transit_schedule.xml.gz` and `transit_vehicles.xml.gz`: the
+  multimodal network and the public transport supply;
+- `detailed_network.csv`, only if `export_detailed_network` is enabled: the
+  detailed link geometries written by `matsim.scenario.supply.osm`;
+- `run.jar`, only if `write_jar` is enabled: the eqasim-java jar built by
+  `matsim.runtime.eqasim`.
+
+`execute` returns nothing.
+"""
+
 import shutil
 
 def configure(context):

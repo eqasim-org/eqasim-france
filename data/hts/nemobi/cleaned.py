@@ -1,8 +1,40 @@
-import polars as pl
+"""
+Converts the survey standardized by Nemobi to the HTS format of the pipeline.
 
+The Nemobi variables are renamed or recoded into the attributes, purposes and
+modes of the pipeline (unknown and `other` modes become `pt`), and consumption units
+are computed per household. For the EMP 2019, which surveys each person on a day
+when they traveled, a dummy person without trips, in their own copy of the
+household, is added for each weekday on which a person did not travel. The
+weekday of the trips is kept if the survey is the EMP or if it is known for more
+than 95% of the households, in which case the households without it are dropped
+with their persons and trips. In the EMP, these are the households of the persons
+who did not travel during the whole week, who are thus represented only by their
+seven dummy copies. The copied households keep the weight of the original
+household, so the household weights of the EMP are not meaningful; the pipeline
+does not use them.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of Polars DataFrames:
+
+- households: `household_id`, `household_weight`, `household_size`,
+  `number_of_vehicles`, `number_of_bikes`, `departement_id`,
+  `consumption_units`, `weekday` (or `trips_weekday` when the weekday is not
+  kept) and, with `use_urban_type`, `urban_type`;
+- persons: `person_id`, `household_id`, `is_surveyed`, `age`, the columns listed
+  in `extra_enriched_attributes`, `sex`, `employed`, `studies`,
+  `professional_activity`, `has_license`, `has_pt_subscription`,
+  `number_of_trips`, `person_weight`, `trip_weight` (both `sample_weight_surveyed`,
+  or `sample_weight_day` for the EMP persons other than the dummies),
+  `socioprofessional_class`, `departement_id`,
+  `weekday` (when kept) and `is_passenger`;
+- trips, one row per trip: `trip_id`, `person_id`, `household_id`,
+  `departure_time`, `arrival_time`, `trip_duration`, `activity_duration` (in
+  seconds), `preceding_purpose`, `following_purpose`, `is_first_trip`,
+  `is_last_trip`, `mode`, `origin_departement_id`, `destination_departement_id`,
+  `euclidean_distance` (in meters) and `trip_weight`.
 """
-This stage convert the Nemobi survey to the format expected by eqasim.
-"""
+
+import polars as pl
 
 # Nemobi mode group -> Eqasim mode
 # "pt" is the default mode

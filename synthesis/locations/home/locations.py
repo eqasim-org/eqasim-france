@@ -1,11 +1,24 @@
+"""
+Provides the candidate home locations, with their IRIS, for the assignment of
+homes to households.
+
+The locations are the addresses or building centroids of
+`synthesis.locations.home.addresses`, or the centroids of the INSEE 200 m tiles
+when `home_location_source` is `tiles`. Each location gets the IRIS and the
+municipality in which it lies, and locations outside the IRIS of the study area
+are dropped. IRIS without any location get a fake location at their centroid,
+with a weight of 1.
+
+Output: a GeoDataFrame of home locations, one row per location, with the columns
+of the source (`building_id`, `housing`, `weight` and `geometry` for addresses
+and buildings; `tile_id`, `weight` and `geometry` for tiles) plus `iris_id`,
+`commune_id`, `fake` (true for the IRIS centroids) and `location_id` (`home_`
+followed by a number).
+"""
+
 import pandas as pd
 import numpy as np
 import geopandas as gpd
-
-"""
-This stage provides a list of home places that serve as potential locations for
-home activities.
-"""
 
 def configure(context):
     context.stage("data.spatial.iris")

@@ -1,14 +1,26 @@
+"""
+Loads the raw data of the Loire-Atlantique household travel survey (EDGT 44, 2015).
+
+The households, persons and trips are read from fixed-width text files in the
+`edgt_44_2015` folder of `data_path`, with the column layouts defined in
+`data/hts/edgt_44/format.py`.
+
+Output: a tuple of three DataFrames with the original EDGT columns used later:
+
+- households: `MP2`, `MTIR`, `ECH`, `COEM`, `M6`, `M7`, `M5`;
+- persons: `ECH`, `PTIR`, `PER`, `PP2`, `PENQ`, `P3`, `P2`, `P4`, `P7`, `P12`,
+  `P9`, `P5`, `COEP`, `COEQ`, `P1`;
+- trips: `ECH`, `DTIR`, `PER`, `NDEP`, `DP2`, `D2A`, `D5A`, `D3`, `D4A`, `D4B`,
+  `D7`, `D8A`, `D8B`, `D8C`, `MODP`, `DOIB`, `DIST`.
+"""
+
+# Adapted from the first implementation by Valentin Le Bescond (IFSTTAR Nantes).
+
 from pandas.core.frame import DataFrame
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 import os
-
-"""
-This stage loads the raw data of the specified HTS (EDGT Loire Atlantique).
-
-Adapted from the first implementation by Valentin Le Besond (IFSTTAR Nantes)
-"""
 
 def configure(context):
     context.config("data_path")

@@ -1,10 +1,36 @@
+"""
+Cleans the EMP and converts it to the standard HTS format of the pipeline.
+
+The households whose surveyed person has a Saturday or a Sunday as mobility day
+(`MDATE_jour`) are removed. New identifiers are created (the original ones are
+kept as `emp_household_id` and `emp_person_id`), the survey codes are translated
+into standard attributes, purposes and modes, and the trip times and purposes are
+made consistent with `data.hts.hts.fix_trip_times` and
+`data.hts.hts.fix_activity_types`. The origin and destination départements of the
+trips are unknown and set to `00`.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames, which keep
+the raw EMP columns and add:
+
+- households: `emp_household_id`, `household_id`, `household_weight`,
+  `household_size` (counted from the persons), `departement_id`, `urban_type`,
+  `number_of_vehicles`, `number_of_bikes`, `income_class` (income decile, from 0)
+  and `consumption_units`;
+- persons: `is_kish` (true for the persons surveyed for trips), `emp_person_id`,
+  `emp_household_id`, `household_id`, `person_id`, `person_weight`,
+  `trip_weight`, `age`, `sex`, `departement_id`, `employed`, `studies`,
+  `has_license`, `has_pt_subscription`, `number_of_trips` (-1 for persons not
+  surveyed for trips), `is_passenger` and `socioprofessional_class`;
+- trips, one row per trip: `emp_person_id`, `person_id`, `household_id`,
+  `trip_id`, `origin_departement_id`, `destination_departement_id`,
+  `following_purpose`, `preceding_purpose`, `mode`, `routed_distance` (in
+  meters), `is_first_trip`, `is_last_trip`, `departure_time`, `arrival_time`,
+  `trip_duration`, `activity_duration` (in seconds) and `trip_weight`.
+"""
+
 import pandas as pd
 import numpy as np
 import data.hts.hts as hts
-
-"""
-This stage cleans the the French HTS (EMP).
-"""
 
 def configure(context):
     context.stage("data.hts.emp.raw")

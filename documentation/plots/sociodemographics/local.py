@@ -1,3 +1,15 @@
+"""
+Plots the number of households per size class and of persons per age class in two
+municipalities, synthetic against census, for the research paper.
+
+The municipalities are fixed in the code: the 13th arrondissement of Paris (`75113`)
+and Alfortville (`94028`), so the population must cover them (Île-de-France). Synthetic
+values are the mean and min-max range over the populations of
+`analysis.synthesis.sociodemographics.spatial`, scaled up from a sampling rate of 5 %.
+
+Output: nothing is returned. Writes `comparison.pdf` to the stage cache folder.
+"""
+
 import numpy as np
 import pandas as pd
 

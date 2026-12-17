@@ -1,6 +1,12 @@
 """
-Often, we need localized SIRENE data in losely related projects. This stage
-makes it easy to extract the data set from the pipeline.
+Exports the localized SIRENE establishments to a file, as they are often needed in
+loosely related projects.
+
+Output files, written to `output_path` with the `output_prefix` prefix:
+
+- `sirene.gpkg`: the establishments of `data.sirene.localized`, as a GeoPackage.
+
+The stage returns nothing.
 """
 
 def configure(context):

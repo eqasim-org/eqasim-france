@@ -1,13 +1,26 @@
+"""
+Loads the French passenger car fleet by Crit'Air sticker and energy, by
+municipality and by region, for the year `vehicles_year`.
+
+Reads `Parc_VP_Communes_<year>.xlsx` and `Parc_VP_Regions_<year>.xlsx` from the
+archives `parc_vp_communes.zip` and `parc_vp_regions.zip` of `critair_path`, and
+keeps the requested departments and regions. Source: "Données sur le parc
+automobile français au 1er janvier 2021", published by the SDES on
+statistiques.developpement-durable.gouv.fr.
+
+Output: a tuple of two DataFrames:
+
+- the fleet by municipality, with columns `region_id`, `commune_id`, `critair`,
+  `technology` (energy) and `fleet` (number of cars);
+- the fleet by region and vehicle age, with columns `region_id`, `critair`,
+  `technology`, `age` and `fleet`.
+"""
+
 import numpy as np
 import pandas as pd
 import mock, os, glob
 from openpyxl.reader import excel
 import zipfile
-
-"""
-This stage loads the raw data of the specified vehicle fleet data
-https://www.statistiques.developpement-durable.gouv.fr/donnees-sur-le-parc-automobile-francais-au-1er-janvier-2021
-"""
 
 def configure(context):
     context.config("data_path")

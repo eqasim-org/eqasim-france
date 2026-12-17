@@ -1,11 +1,22 @@
+"""
+Transforms the synthetic trip table into a synthetic activity table.
+
+The activity before each trip gets the preceding purpose of the trip, ends at
+its departure time and starts at the arrival time of the previous trip (no start
+time for the first activity). A last activity, without end time, is added after
+the last trip of each person. Persons without trips get a single `home`
+activity without start and end times.
+
+Output: a DataFrame of activities, one row per activity, with columns
+`person_id`, `activity_index`, `trip_index` (index of the following trip, -1
+for the last activity), `purpose`, `start_time`, `end_time`, `is_first`,
+`is_last` and `duration` (missing when the start or end time is missing).
+"""
+
 import gzip
 from tqdm import tqdm
 import pandas as pd
 import numpy as np
-
-"""
-Transforms the synthetic trip table into a synthetic activity table.
-"""
 
 def configure(context):
     context.stage("synthesis.population.enriched")

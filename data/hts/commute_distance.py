@@ -1,3 +1,20 @@
+"""
+Gives every person of the selected HTS a commute distance to work and to education,
+to be passed on to the synthetic persons matched with them.
+
+The distance of a person is the one of their first trip between home and the
+activity (in either direction), taken from `euclidean_distance` when the survey has
+it and from `routed_distance` otherwise. Persons without such a trip get a distance
+sampled from the distribution of the observed distances, weighted by
+`person_weight`. The stage uses `data.hts.selected` instead of
+`data.hts.processed`, so that the weekday filter does not remove most of the
+commutes when weekend days are requested.
+
+Output: a dict with the keys `work` and `education`. Each value is a DataFrame of
+the HTS persons, one row per person with all their columns, plus `commute_distance`
+(in meters) and `imputed` (true if the distance was sampled).
+"""
+
 import pandas as pd
 import numpy as np
 

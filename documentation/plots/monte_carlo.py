@@ -1,3 +1,17 @@
+"""
+Plots the results of the Monte Carlo analysis of the sampling error
+(`analysis.synthesis.statistics.monte_carlo`), for the research paper.
+
+Output: nothing is returned. Writes to the stage cache folder:
+- `monte_carlo_table.tex`: LaTeX table of the probability that the error is at most
+  1 % with 200 samples, per sampling rate and per stratum of age class, employment,
+  sex, socioprofessional class and studies (in bold when at least 0.9);
+- `monte_carlo.pdf`: (a) the 90 % interval of the scaled weight of employed persons
+  aged 45-59 against the number of samples, for sampling rates of 0.1, 1 and 5 %, with
+  the census reference; (b) the error probability against the sampling rate for
+  employed persons aged 45-59, 60-74 and 75+.
+"""
+
 import numpy as np
 import pandas as pd
 

@@ -1,3 +1,17 @@
+"""
+Restricts the detailed network geometry to the links of the cut scenario, as an
+input of the noise simulation.
+
+The detailed network `<output_prefix>detailed_network.csv` of `output_path`
+(written only if `export_detailed_network` is enabled, which is required) is
+filtered on the identifiers (`LinkId`) of the links of the cut network
+`<cutter.name>/<cutter.name>_network.xml.gz`.
+
+Output: the path of the filtered CSV file, built from `output_path`:
+`<output_path>/<cutter.name>/<cutter.name>_detailed_network.csv`, which has the
+same columns as the detailed network, including `LinkId`.
+"""
+
 from synpp import ConfigurationContext, ExecuteContext
 
 import pandas as pd

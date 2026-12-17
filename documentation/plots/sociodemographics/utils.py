@@ -1,3 +1,8 @@
+"""
+Selects and labels the marginals of a sociodemographic comparison table. No figure uses
+this module currently.
+"""
+
 def create_labels(df, marginals):
     labels = df.apply(lambda x: "%s %s" % (
         marginals[x["marginal"]]["category_label"],

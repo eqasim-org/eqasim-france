@@ -1,3 +1,12 @@
+"""
+Aggregates the census origin-destination data into commuter flows between
+departments, for work and education.
+
+Output: a dict with keys `work` and `education`. Each value is a DataFrame with one row
+per pair of departments and columns `home` (origin department), `work` (or
+`education`, destination department) and `weight` (weighted number of commuters).
+"""
+
 import pandas as pd
 
 def configure(context):

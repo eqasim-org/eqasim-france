@@ -1,3 +1,16 @@
+"""
+Runs the full MATSim simulation of the scenario copied to the output folder.
+
+eqasim-java's `RunSimulation` runs `<output_prefix>config.xml` from
+`output_path`, with experienced plans written. The run is skipped if
+`simulation_output/output_events.xml.gz` already exists in `output_path`,
+unless `force_full_rerun` is enabled.
+
+Output: nothing is returned. MATSim writes its results to the folder
+`simulation_output` of `output_path` (including `output_events.xml.gz` and
+`output_plans.xml.gz`).
+"""
+
 import os
 import matsim.runtime.eqasim as eqasim
 from synpp import ConfigurationContext, ExecuteContext

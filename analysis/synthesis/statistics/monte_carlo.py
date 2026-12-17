@@ -1,3 +1,20 @@
+"""
+Analyses the error caused by sampling the census, by comparing many sampled
+populations with the census reference at several sampling rates.
+
+For each sampling rate of `SAMPLING_RATES` (0.1 % to 20 %), 200 sampled populations are
+counted per stratum (see `analysis.synthesis.statistics.marginal`). For each number of
+samples `k` from 1 to 200, the counts of the first `k` populations, scaled up by the
+sampling rate, are compared with the census weights: relative error, and whether it is
+at most 1 %.
+
+Output: a dict that maps each marginal of `MARGINALS` to a DataFrame with one row per
+stratum, sampling rate and `k`. Columns are two-level: the marginal columns, `samples`
+(`k`), `sampling_rate`, and statistics over the `k` populations: `weight` (scaled
+count) and `error` (relative error) with `mean`, `q5` and `q95`, `error_probability`
+(share of populations with an error of at most 1 %) with `mean`.
+"""
+
 import numpy as np
 import pandas as pd
 

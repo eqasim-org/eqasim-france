@@ -1,3 +1,15 @@
+"""
+Keeps only the EDGT 44 persons who answered the trip questionnaire and gives them
+the weights defined for these persons.
+
+The persons without trip information (`number_of_trips = -1`) are removed, and the
+`person_weight` of the remaining persons is replaced by `trip_weight` (the survey weight
+`COEQ` of the persons who answered the trip questionnaire).
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the columns
+of `data.hts.edgt_44.filtered`.
+"""
+
 import numpy as np
 
 def configure(context):

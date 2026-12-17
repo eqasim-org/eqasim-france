@@ -1,3 +1,14 @@
+"""
+Exports spatial data for the maps of the research paper.
+
+Output: the path of the stage cache folder, where it writes:
+- `income.geojson`: the municipality shapes with their Filosofi income distribution
+  for all households (deciles `q1` to `q9`, `is_imputed` as 0 or 1, and the other
+  columns of `data.income.municipality`);
+- `bpe.shp`: a random sample of 10,000 BPE enterprises with columns `enterprise_id`,
+  `imputed` (0 or 1), `commune_id` and `geometry`.
+"""
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt

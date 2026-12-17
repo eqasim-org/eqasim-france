@@ -1,3 +1,10 @@
+"""
+Runs Java programs, for the stages that call the Java tools of the pipeline.
+
+The module declares the options `java_binary` and `java_memory` (the maximum memory of
+the Java programs) and checks that Java 25 or more is installed.
+"""
+
 import subprocess as sp
 import os, shutil, re
 from packaging.version import Version

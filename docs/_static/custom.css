@@ -1,0 +1,32 @@
+/* The theme limits the content to 800px, so that the nested lineages of the reference
+   pages ("In the code") overflow their table: widen it. The tables fit from 950px; above
+   1100px, the lines of text become too long to read on a large screen. */
+.wy-nav-content {
+    max-width: 1100px;
+}
+
+/* The theme lays out the name of a field as a grid, which squeezes a word in code, such
+   as in "Options of its configure function" on the pages of the stages, into a tiny
+   scrolling box: let the name wrap as normal text. */
+html.writer-html5 .rst-content dl.field-list > dt {
+    display: block;
+}
+
+/* The theme keeps the text of every table cell on a single line, which hides the
+   last columns of the wide tables of the reference pages: let the cells wrap. */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+    white-space: normal;
+}
+
+/* In the lineages ("In the code"), the paths of the files read, such as
+   <data_path>/emp_2019/emp_2019_donnees_individuelles_anonymisees_novembre2024.zip/k_individu_public_V3.csv,
+   have no space and would widen the table on narrow screens: let them break where needed */
+.rst-content table.docutils details code.literal {
+    overflow-wrap: anywhere;
+}
+
+/* In the tables, do not cut the names of the stages in the middle of a word */
+.rst-content table.docutils td a {
+    overflow-wrap: normal;
+}

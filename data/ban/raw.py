@@ -1,11 +1,20 @@
+"""
+Loads the address points of the national address database (BAN, Base Adresse
+Nationale) for the requested departments, as candidates for home locations.
+
+Reads the `adresses-<department>.csv.gz` files of `ban_path` that match a requested
+department, keeps the addresses whose municipality code belongs to a requested
+department and projects their coordinates to `crs`. Fails if a requested department
+has no address.
+
+Output: a GeoDataFrame of addresses, one row per address, with the single column
+`geometry` (address point).
+"""
+
 import os, glob
 import pandas as pd
 import geopandas as gpd
 import numpy as np
-
-"""
-This stage loads the raw data from the new French address registry (BAN).
-"""
 
 def configure(context):
     context.stage("data.spatial.codes")

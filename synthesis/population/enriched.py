@@ -1,8 +1,27 @@
-import pandas as pd
+"""
+Fuses the sampled census population with the matched household travel survey
+(HTS) data and the household income, to obtain the final person table.
 
+Each person gets the attributes of their matched HTS person and household
+(`has_license`, `has_pt_subscription`, `is_passenger`, `number_of_bikes` and
+the `extra_enriched_attributes`) and the income of their household. With
+`use_urban_type`, each person also gets the urban type of the home municipality of
+their household. The car availability compares the cars of the household with
+the driving licenses of its members, the bike availability compares its bikes
+with its size, and the education `age_range` is derived from the age. For
+persons without HTS match, the HTS identifiers are set to -1 and
+`has_pt_subscription` and `is_passenger` to false.
+
+Output: a DataFrame with one row per person, with the columns of
+`synthesis.population.sampled` plus `hts_person_id`, `hts_household_id`,
+`has_license`, `has_pt_subscription`, `is_passenger`, the
+`extra_enriched_attributes`, `number_of_bikes`, `household_income`,
+`car_availability` and `bike_availability` (`all`, `some` or `none`),
+`age_range` (`primary_school`, `middle_school`, `high_school` or
+`higher_education`), and, with `use_urban_type`, `urban_type`.
 """
-This stage fuses census data with HTS data.
-"""
+
+import pandas as pd
 
 def configure(context):
     context.config("with_motorcycles", False)

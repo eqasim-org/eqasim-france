@@ -1,3 +1,8 @@
+"""
+Declares several runs of a stage with different random seeds, for the analyses that
+compare several synthetic populations.
+"""
+
 import numpy as np
 import copy
 import analysis.statistics

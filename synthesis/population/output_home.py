@@ -1,3 +1,12 @@
+"""
+Writes the home locations of the synthetic households to a Parquet file.
+
+Output files, written to `output_path` with the `output_prefix` prefix:
+
+- `homes.parquet`: one row per household, with columns `household_id`,
+  `commune_id`, `location_id` and `geometry`.
+"""
+
 def configure(context):
     context.stage("synthesis.population.spatial.home.locations")
 

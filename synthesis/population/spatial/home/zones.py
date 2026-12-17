@@ -1,16 +1,21 @@
+"""
+Samples the home zone (municipality and IRIS) of each synthetic household, from
+its location in the census.
+
+Households living in a municipality without IRIS are only located by
+département in the census: they get a municipality without IRIS of the
+département, drawn in proportion to population. Households living in an IRIS of
+less than 200 inhabitants are only located by municipality: they get an IRIS of
+at most 200 inhabitants of the municipality, drawn in proportion to population.
+Households still without IRIS get the IRIS code made of the municipality code
+followed by `0000`.
+
+Output: a DataFrame with one row per household, with columns `household_id`,
+`departement_id`, `commune_id`, `iris_id` and `housing_type`.
+"""
+
 import numpy as np
 import pandas as pd
-
-"""
-This stage samples home zones for all synthesized households. From the census
-data we have several special cases that we need to cover:
-- For people that live in municipalities without IRIS, only their departement is known
-- For people that live in IRIS with less than 200 inhabitants, only their municipality is known
-
-Based on these criteria, we can attach a random commune from the departement (which is not
-covered by IRIS) to the first case, and we can attach a random IRIS within a commune that
-has less than 200 inhabitants to the second case.
-"""
 
 def configure(context):
     context.stage("synthesis.population.sampled")

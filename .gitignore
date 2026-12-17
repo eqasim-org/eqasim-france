@@ -12,6 +12,8 @@ config_local_*.yml
 
 # sphinx build files
 docs/_build
+# reference pages generated from the code by docs/_ext/reference_generator.py
+docs/references
 
 .sif
 .script_data/

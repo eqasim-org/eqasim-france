@@ -1,3 +1,18 @@
+"""
+Computes the marginal distributions per department and municipality of several
+synthetic populations generated with different random seeds.
+
+Marginals are those of `SPATIAL_PERSON_MARGINALS` and `SPATIAL_HOUSEHOLD_MARGINALS` in
+`analysis.marginals`: the department and the municipality, alone or crossed with each
+general person (or household) attribute. Persons and households are counted without
+weights.
+
+Output: a dict with keys `person` and `household`. Each value is a dict that maps a
+marginal (tuple of column names) to a DataFrame with one row per combination of values,
+the marginal columns and statistics of the count over the `acquisition_sample_size`
+populations: `mean`, `median`, `min`, `max`, `q5`, `q10`, `q90` and `q95`.
+"""
+
 import analysis.bootstrapping as bs
 import analysis.statistics as stats
 import analysis.marginals as marginals

@@ -1,22 +1,24 @@
+"""
+Assigns BAN addresses to the BD TOPO buildings with housing units, to obtain
+the candidate home locations.
+
+Each building is buffered by `home_address_buffer` meters and the addresses
+inside the buffer are assigned to it. Buildings without address, or all
+buildings when `home_location_source` is `buildings`, get their centroid as
+unique address. With `home_location_weight` set to `housing`, the housing units
+of a building are distributed evenly among its addresses (a building with 10
+units and 2 addresses gives two addresses of weight 5); with `uniform`, every
+address has a weight of 1.
+
+Output: a GeoDataFrame with one row per address (one or several per building),
+with columns `building_id`, `housing` (housing units of the building), `weight`
+and `geometry` (address point or building centroid).
+"""
+
 import pandas as pd
 import numpy as np
 import geopandas as gpd
 import numpy as np
-
-"""
-This stage assigns adresses from BAN to residential buildings from BD TOPO.
-
-The match is based on distance from building shape perimeter in every direction 
-(buffer expressed as meters). The distance value is set to 5 meters by default 
-and in most case is between 1 to 20 meters in the data.
-
-The output is one or several rows per building depending on the match (one or 
-many adresses). For every building the housing count is distributed to the matching 
-adresses. For instance, the assigned addresses of a building with 10 housing units
-and two addresses will have a weight of 5.
-
-If no adresses matches a building, its centroid is taken as the unique address.
-"""
 
 def configure(context):
     context.stage("data.bdtopo.raw")

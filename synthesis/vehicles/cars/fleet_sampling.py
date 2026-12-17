@@ -1,11 +1,33 @@
+"""
+Creates a car fleet with one car per person, whose characteristics are drawn
+from the vehicle fleet data of the home municipality, used when
+`vehicles_method` is `fleet_sample`.
+
+For each person, a Crit'Air class and an energy (`technology`) are drawn from
+the fleet of the home municipality, then an age among the cars of this class and
+energy in the regional fleet (all regions of the study area together); for
+municipalities missing from the fleet data, all three are drawn from the
+regional fleet. The Euro standard is derived from the registration year
+(`vehicles_year` minus the age), the Crit'Air class and the energy, and petrol
+and diesel cars get the matching HBEFA vehicle type (the others the default
+type).
+
+Output: a tuple with:
+
+- the vehicle types, a DataFrame with the default car type and one type per
+  HBEFA technology (petrol, diesel) and Euro standard, with columns `type_id`,
+  `nb_seats`, `length`, `width`, `pce`, `mode`, `hbefa_cat`, `hbefa_tech`,
+  `hbefa_size`, `hbefa_emission` and `cnossos_cat`;
+- the vehicles, a DataFrame with one row per person, with columns
+  `household_id`, `owner_id` (person identifier), `commune_id`, `vehicle_id`
+  (`<owner_id>:car`), `type_id`, `mode`, `critair`, `technology`, `age` and
+  `euro`.
+"""
+
 import re
 import pandas as pd
 import numpy as np
 from datetime import date
-
-"""
-Creates the synthetic vehicle fleet
-"""
 
 def configure(context):
     context.stage("synthesis.population.enriched")

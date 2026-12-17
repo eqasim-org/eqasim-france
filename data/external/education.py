@@ -1,3 +1,17 @@
+"""
+Combines the BPE education facilities with an external file of education
+locations; used instead of the BPE when `education_location_source` is `addresses`.
+
+Reads the file `education_file`, which gives `education_type`, `commune_id`,
+`weight` and the geometry of each location. The BPE education facilities whose type
+code starts with one of the types of the file are replaced by the locations of the
+file whose `commune_id` is in the study area.
+
+Output: a GeoDataFrame of education locations, one row per location, with columns
+`activity_type` (always `education`), `education_type`, `commune_id`, `weight`,
+`geometry` and `fake` (always false).
+"""
+
 import shapely.geometry as geo
 import numpy as np
 import pandas as pd

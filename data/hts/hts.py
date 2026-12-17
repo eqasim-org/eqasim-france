@@ -1,3 +1,13 @@
+"""
+Common format of the household travel surveys (HTS), and functions shared by the stages
+that prepare them.
+
+The module lists the columns that every survey must provide, checks that the tables
+have them and that the trips are consistent, and provides functions to fix the trip
+times and purposes, and to compute the activity durations and the consumption units of
+the households.
+"""
+
 import pandas as pd
 import numpy as np
 

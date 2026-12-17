@@ -1,3 +1,18 @@
+"""
+Builds the eqasim-java jar (module `ile_de_france`) that runs the MATSim tools
+and simulations of the pipeline.
+
+By default, the stage clones `eqasim_repository` on branch `eqasim_branch`,
+checks out `eqasim_commit` and builds the jar with Maven (profile `standalone`,
+tests skipped). If `eqasim_path` points to a local eqasim-java folder, its
+already built `ile_de_france/target/ile_de_france-<eqasim_version>.jar` is
+copied instead. Other stages call the `run` function of this module to execute
+an eqasim-java class with this jar on the class path.
+
+Output: the path of the jar relative to the stage cache directory,
+`eqasim-java/ile_de_france/target/ile_de_france-<eqasim_version>.jar`.
+"""
+
 import os, os.path, shutil
 
 import matsim.runtime.git as git

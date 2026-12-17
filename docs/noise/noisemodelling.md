@@ -68,6 +68,6 @@ config:
 
 ## Notes
 
-- The noise simulation is run *after* a successful [ScenarioCutter](simulation\scenario_cutter.md)
+- The noise simulation is run *after* a successful [ScenarioCutter](../simulation/scenario_cutter.md)
 - For more details on NoiseModelling itself, see the [official documentation](https://noisemodelling.readthedocs.io/en/latest/).
 

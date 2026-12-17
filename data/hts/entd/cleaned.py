@@ -1,11 +1,38 @@
+"""
+Cleans the ENTD and converts it to the standard HTS format of the pipeline.
+
+Only the trips of the reference day (`V2_MOBILREF`), made on a weekday
+(`V2_TYPJOUR`), are kept, and only those of the first remaining day of each person.
+New identifiers are created (the original ones are kept as `entd_household_id` and
+`entd_person_id`), the survey codes are translated into standard attributes,
+purposes and modes, and the trip times and purposes are made consistent with
+`data.hts.hts.fix_trip_times` and `data.hts.hts.fix_activity_types`. Only some
+persons (the "kish") are surveyed for trips; they are recognized by having at least
+one trip in `K_deploc`. Their trip weight `PONDKI` is stored in `trip_weight`, and
+the other persons get `trip_weight = 0` and `number_of_trips = -1`.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames, which keep
+the raw ENTD columns and add:
+
+- households: `entd_household_id`, `household_id`, `household_weight`,
+  `household_size`, `departement_id`, `urban_type`, `number_of_vehicles`,
+  `number_of_bikes`, `income_class` (-1 when unknown) and `consumption_units`;
+- persons: `is_kish`, `trip_weight` (0 for persons without trip in `K_deploc`),
+  `entd_person_id`, `entd_household_id`, `household_id`, `person_id`,
+  `person_weight`, `age`, `sex`, `departement_id`, `employed`, `studies`,
+  `has_license`, `has_pt_subscription`, `number_of_trips`, `is_passenger`,
+  `socioprofessional_class` and `weekday`;
+- trips, one row per trip: `entd_person_id`, `person_id`, `household_id`,
+  `trip_id`, `origin_departement_id`, `destination_departement_id`,
+  `following_purpose`, `preceding_purpose`, `mode`, `routed_distance` (in
+  meters), `is_first_trip`, `is_last_trip`, `departure_time`, `arrival_time`,
+  `trip_duration`, `activity_duration` (in seconds) and `trip_weight`.
+"""
+
 from tqdm import tqdm
 import pandas as pd
 import numpy as np
 import data.hts.hts as hts
-
-"""
-This stage cleans the national HTS.
-"""
 
 def configure(context):
     context.stage("data.hts.entd.raw")

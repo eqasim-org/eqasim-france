@@ -1,9 +1,18 @@
+"""
+Loads the raw person records of the French population census (RP, individual
+records file) for the requested departments.
+
+Reads the Parquet file `census_path`, keeps the persons whose department (`DEPT`) is
+requested and converts every column to string.
+
+Output: a DataFrame of raw census records, one row per person record, with the
+census columns `CANTVILLE`, `NUMMI`, `AGEREV`, `COUPLE`, `GS`, `STAT_GSEC`, `DEPT`,
+`ETUD`, `IPONDI`, `IRIS`, `REGION`, `SEXE`, `TACT`, `TP`, `TRANS`, `VOIT`, `DEROU`
+and `TYPC`, plus the raw columns requested in `census_attributes`.
+"""
+
 import os
 import polars as pl
-
-"""
-This stage loads the raw data from the French population census.
-"""
 
 def configure(context):
     context.stage("data.spatial.codes")

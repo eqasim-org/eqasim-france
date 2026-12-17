@@ -1,3 +1,17 @@
+"""
+Computes the distribution of the trip distances per mode over several synthetic
+populations generated with different random seeds.
+
+For each of the `acquisition_sample_size` populations, the euclidean distance between
+the origin and the destination of each trip is computed, trips between two primary
+activities (home, work, education) are excluded, and the distance quantiles are taken
+at 20 levels between 0 and 1 for each mode.
+
+Output: a DataFrame with one row per mode and quantile level and columns `mode` (`car`,
+`car_passenger`, `pt`, `bike` or `walk`), `cdf` (the level), `mean`, `min` and `max`
+(mean, minimum and maximum of the distance quantile over the populations).
+"""
+
 import pandas as pd
 import numpy as np
 

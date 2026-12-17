@@ -1,10 +1,27 @@
+"""
+Loads the raw data of the French national travel survey (ENTD 2008).
+
+The CSV files are read from the `entd_2008` folder of `data_path`.
+
+Output: a tuple of six DataFrames with the original ENTD columns used later:
+
+- `Q_individu.csv` (persons): `IDENT_IND`, `idENT_MEN`, `RG`, `V1_GPERMIS`,
+  `V1_ICARTABON`, `V1_GPERMIS2R`;
+- `Q_tcm_individu.csv` (persons): `AGE`, `ETUDES`, `IDENT_IND`, `IDENT_MEN`,
+  `PONDV1`, `CS24`, `SEXE`, `DEP`, `SITUA`;
+- `Q_menage.csv` (households): `DEP`, `idENT_MEN`, `PONDV1`, `RG`,
+  `V1_JNBVELOADT`, `V1_JNBVEH`, `V1_JNBMOTO`, `V1_JNBCYCLO`;
+- `Q_tcm_menage_0.csv` (households): `NPERS`, `PONDV1`, `TrancheRevenuMensuel`,
+  `DEP`, `idENT_MEN`, `RG`, `numcom_UU2010`;
+- `K_deploc.csv` (trips): `IDENT_IND`, `V2_MMOTIFDES`, `V2_MMOTIFORI`,
+  `V2_TYPJOUR`, `V2_MORIHDEP`, `V2_MDESHARR`, `V2_MDISTTOT`, `IDENT_JOUR`,
+  `V2_MTP`, `V2_MDESDEP`, `V2_MORIDEP`, `NDEP`, `V2_MOBILREF`, `PONDKI`;
+- `K_mobilite.csv` (surveyed days): `IDENT_IND`, `V2_JOURSEMMOB`.
+"""
+
 from tqdm import tqdm
 import pandas as pd
 import os
-
-"""
-This stage loads the raw data of the French HTS (ENTD).
-"""
 
 Q_MENAGE_COLUMNS = [
     "DEP", "idENT_MEN", "PONDV1", "RG",

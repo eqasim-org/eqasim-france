@@ -1,10 +1,20 @@
+"""
+Filters out the EMP persons who live outside of the study area, and keeps the
+columns used by the rest of the pipeline.
+
+If `filter_hts` is set, only the persons living in the requested départements are
+kept; the households and trips are then reduced to the remaining persons. The trips
+are not filtered by origin and destination, which are unknown in the EMP. The
+result is checked with `data.hts.hts.check`.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the
+standard HTS columns defined in `data.hts.hts`, plus `urban_type` and
+`income_class` for households and `routed_distance` (in meters) for trips. The
+persons not surveyed for trips are still included, with `number_of_trips = -1`.
+"""
+
 import data.hts.hts as hts
 import numpy as np
-
-"""
-This stage filters out EGT observations which live or work outside of
-Île-de-France.
-"""
 
 def configure(context):
     context.stage("data.hts.emp.cleaned")

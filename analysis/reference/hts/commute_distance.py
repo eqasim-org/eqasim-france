@@ -1,3 +1,17 @@
+"""
+Computes the weighted distribution of the HTS commute distances to work and to
+education, used as reference for the synthetic population.
+
+For each person, the first trip between home and work (in either direction) gives the
+work commute distance, and likewise for education. The selected HTS data is used
+instead of the processed one, so that commutes are not filtered out when generating
+weekend cases.
+
+Output: a dict with keys `work` and `education`. Each value is a DataFrame with one row
+per commuting person, sorted by distance, and columns `euclidean_distance` and `cdf`
+(cumulative share of person weights).
+"""
+
 import pandas as pd
 import numpy as np
 

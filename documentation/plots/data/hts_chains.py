@@ -1,3 +1,14 @@
+"""
+Plots the most frequent activity chains of the persons aged 18 to 40 in the EGT and in
+the ENTD, to compare both surveys.
+
+For men and for women, the 10 chains with the highest EGT weight are shown, with their
+weighted number of persons in each survey. Both HTS must be available, since
+`analysis.reference.hts.chains` is run with `hts` set to `egt` and to `entd`.
+
+Output: nothing is returned. Writes `activity_chains.pdf` to the stage cache folder.
+"""
+
 import numpy as np
 import pandas as pd
 

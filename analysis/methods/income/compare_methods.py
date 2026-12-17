@@ -1,14 +1,27 @@
+"""
+Compares the household incomes assigned by the uniform and the bhepop2 methods with
+the Filosofi income distributions, on the most populated municipality of the sampled
+population.
+
+The income per consumption unit (`12 * household_income / consumption_units`) of both
+methods is compared with the Filosofi deciles by household size and family
+composition, using the analysis tools of the `bhepop2` package.
+
+Output: nothing is returned. `bhepop2` writes to the folder
+`compare_income_methods` of `output_path`:
+
+- `all-all.png`, the income distributions of both methods compared with Filosofi
+  for all households, and one `<attribute>-<modality>.png` per modality of `size`
+  and `family_comp`;
+- `analysis_error.csv` (semicolon-separated), the mean relative error of each
+  method per attribute and modality.
+"""
+
 from synthesis.population.income.utils import MAXIMUM_INCOME_FACTOR
 from bhepop2.tools import add_household_size_attribute, add_household_type_attribute
 from bhepop2.sources.marginal_distributions import QuantitativeMarginalDistributions
 import pandas as pd
 import os
-
-"""
-Compare income assignation methods available in Eqasim.
-
-Comparison is realised on the synthetic population of the most populated commune.
-"""
 
 COMPARE_INCOME_FOLDER = "compare_income_methods"
 

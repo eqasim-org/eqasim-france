@@ -1,14 +1,29 @@
+"""
+Turns the census commuting flows into destination weights by origin municipality,
+for work and for education.
+
+For each origin municipality and each commute mode or age range without any flow, a
+flow of weight 1 to the municipality itself is added, so that every origin has at
+least one destination. Work flows are summed over the commute modes (modes are not
+distinguished yet).
+
+Output: a tuple of two DataFrames:
+
+- work, one row per origin and destination, with columns `origin_id`,
+  `destination_id` and `weight` (share of the commuters of the origin going to the
+  destination);
+- education, one row per origin, destination and age range, with columns
+  `origin_id`, `destination_id`, `age_range` and `weight` (share of the students of
+  the origin and age range going to the destination). When
+  `education_location_source` is `bpe` (the default), `age_range` is dropped and
+  the total of each destination only includes the age ranges with a flow to it, so
+  the weights of an origin do not sum to one.
+"""
+
 from tqdm import tqdm
 import pandas as pd
 import numpy as np
 from itertools import product
-
-"""
-Transforms absolute OD flows from French census into a weighted destination
-matrix given a certain origin commune for work and education.
-
-Potential TODO: Do this by mode of transport!
-"""
 
 def configure(context):
     context.stage("data.od.cleaned")

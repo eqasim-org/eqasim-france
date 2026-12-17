@@ -1,11 +1,19 @@
+"""
+Loads the income distribution of the region from the Filosofi data, as a reference
+for analyses and documentation.
+
+Reads the `ENSEMBLE` sheet of `income_reg_xlsx` in the archive `income_reg_path` and
+takes the deciles of `income_year` for the region with code 11 (Île-de-France),
+whatever the requested regions.
+
+Output: a NumPy array of the nine income deciles of the region (D1 to D9, the fifth
+value being the median).
+"""
+
 import pandas as pd
 import numpy as np
 import os
 import zipfile
-
-"""
-Loads the regional aggregated income distribution.
-"""
 
 def configure(context):
     context.config("data_path")

@@ -1,8 +1,17 @@
-import pandas as pd
+"""
+Defines the car types used in the simulation, with their HBEFA emission
+classification.
 
+Besides a default car with average HBEFA attributes, one type is created for each
+combination of technology (petrol or diesel) and Euro norm (1 to 6d).
+
+Output: a DataFrame of car types, one row per type, with columns `type_id` (for
+instance `car_petrol_4`), `nb_seats`, `length`, `width`, `pce`, `mode`,
+`hbefa_cat`, `hbefa_tech`, `hbefa_size`, `hbefa_emission` and `cnossos_cat`
+(CNOSSOS-EU noise category).
 """
-This stage creates the various type of vehicles needed for the simulation with HBEFA emissions
-"""
+
+import pandas as pd
 
 HBEFA_TECH = ['petrol', 'diesel']
 HBEFA_EURO = ['1', '2', '3', '4', '5', '6ab', '6c', '6d']

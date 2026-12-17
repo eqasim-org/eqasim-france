@@ -1,3 +1,8 @@
+"""
+Codes and names of the French départements, to read data that identify the départements
+by their name.
+"""
+
 DEPARTMENTS = {
     "01": "Ain",
     "02": "Aisne",

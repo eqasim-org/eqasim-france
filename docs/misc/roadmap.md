@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Eqasim roadmap
 
 TODO: generic roadmap containing what was discussed in the last workshop

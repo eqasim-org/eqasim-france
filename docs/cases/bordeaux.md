@@ -1,11 +1,12 @@
+(bordeaux)=
 # Bordeaux
 
 The pipeline makes it easy to create synthetic populations and simulations
 for other regions than Île-de-France. In any case, we recommend to first
-follow instructions to set up a [synthetic population for Île-de-France](../population.md)
-and (if desired) the [respective simulation](../simulation.md). The following
+follow instructions to set up a [synthetic population for Île-de-France](../population/population_summary.md)
+and (if desired) the [respective simulation](../simulation/simulation_summary.md). The following
 describes the steps and additional data sets necessary to create a population and
-simulation for **Bordeux** and its surrounding department Gironde.
+simulation for **Bordeaux** and its surrounding department Gironde.
 
 ## Additional data
 

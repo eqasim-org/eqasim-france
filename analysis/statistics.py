@@ -1,3 +1,11 @@
+"""
+Statistical functions of the analyses.
+
+They compute the weighted counts of a table by marginal, for instance the number of
+persons by age class and sex, and statistics such as the mean or quantiles of these
+counts over several synthetic populations generated with different random seeds.
+"""
+
 import itertools
 import numba
 

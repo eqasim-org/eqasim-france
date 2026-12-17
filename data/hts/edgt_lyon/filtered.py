@@ -1,9 +1,22 @@
+"""
+Filters out the Lyon EDGT persons who live or travel outside of the study area, and
+keeps the columns used by the rest of the pipeline.
+
+The cleaned survey comes from `data.hts.edgt_lyon.cleaned_cerema` or
+`data.hts.edgt_lyon.cleaned_adisp`, depending on `edgt_lyon_source`. If
+`filter_hts` is set, only the persons living in the requested départements are
+kept, without those having a trip that starts or ends outside of them; the
+households and trips are then reduced to the remaining persons. The result is
+checked with `data.hts.hts.check`.
+
+Output: a tuple `(df_households, df_persons, df_trips)` of DataFrames with the
+standard HTS columns defined in `data.hts.hts`, plus `routed_distance` and
+`euclidean_distance` (in meters) for trips. The persons who did not answer the trip
+questionnaire are still included, with `number_of_trips = -1`.
+"""
+
 import data.hts.hts as hts
 import numpy as np
-
-"""
-This stage filters out observations which live or work outside of the area.
-"""
 
 def configure(context):
     edgt_lyon_source = context.config("edgt_lyon_source", "unchosen")

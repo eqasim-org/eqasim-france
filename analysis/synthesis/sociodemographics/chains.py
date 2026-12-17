@@ -1,3 +1,18 @@
+"""
+Computes the distribution of the activity chains over several synthetic populations
+generated with different random seeds.
+
+Chains are built and classified as in `analysis.reference.hts.chains`, but persons are
+counted without weights. In each of the `acquisition_sample_size` populations, only
+its 50 most frequent chains are kept.
+
+Output: a dict that maps each marginal of `CHAIN_MARGINALS` in `analysis.chains` (a
+tuple of column names among `chain`, `chain_length_class`, `age_class`, `sex` and
+`age_range`) to a DataFrame with one row per combination of values, the marginal
+columns and statistics of the number of persons over the populations: `mean`,
+`median`, `min`, `max`, `q5`, `q10`, `q90` and `q95`.
+"""
+
 import pandas as pd
 import numpy as np
 

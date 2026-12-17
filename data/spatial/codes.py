@@ -1,12 +1,18 @@
+"""
+Loads the INSEE reference of spatial codes and selects the zones of the study area.
+
+Reads the sheet `Emboitements_IRIS` of `codes_xlsx` in the archive `codes_path`,
+which gives the municipality, department and region of each IRIS. The IRIS are then
+filtered by `regions` and by `departments` (each filter applies when its list is not
+empty).
+
+Output: a DataFrame of spatial codes, one row per IRIS, with columns `iris_id`,
+`commune_id`, `departement_id` and `region_id`.
+"""
+
 import os
 import pandas as pd
 import zipfile
-
-"""
-This stages loads a file containing all spatial codes in France and how
-they can be translated into each other. These are mainly IRIS, commune,
-departement and région.
-"""
 
 def configure(context):
     context.config("data_path")

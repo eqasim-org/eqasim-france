@@ -1,3 +1,15 @@
+"""
+Plots the statistical matching rate as a function of the number of matched attributes.
+
+The rate for `k` attributes is the number of persons matched on at least `k`
+attributes divided by the number of persons, averaged over populations generated at a
+sampling rate of 5 %, with its min-max range. The stage depends on `analysis.matching`,
+which does not exist (the counts are computed by `analysis.synthesis.matching`), so it
+cannot run as is.
+
+Output: nothing is returned. Writes `matching_rate.pdf` to the stage cache folder.
+"""
+
 import numpy as np
 
 import matplotlib.pyplot as plt

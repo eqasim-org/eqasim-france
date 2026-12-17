@@ -1,3 +1,7 @@
+"""
+Writers of the MATSim XML input files, used by the stages of `matsim.scenario`.
+"""
+
 import numpy as np
 from xml.sax.saxutils import escape
 

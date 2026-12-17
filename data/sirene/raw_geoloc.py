@@ -1,9 +1,16 @@
+"""
+Loads the coordinates of the SIRENE establishments located in the requested
+departments, from the INSEE geolocation file of establishments.
+
+Reads the Parquet file `siret_geo_path` and keeps the establishments whose
+municipality code (`plg_code_commune`) starts with a requested department code.
+
+Output: a DataFrame of coordinates, one row per establishment, with columns `siret`,
+`x`, `y` and `epsg` (code of the coordinate reference system of `x` and `y`).
+"""
+
 import os
 import polars as pl
-
-"""
-This stage loads the geolocalization data for the French enterprise registry.
-"""
 
 
 def configure(context):

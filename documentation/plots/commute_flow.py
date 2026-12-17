@@ -1,3 +1,21 @@
+"""
+Plots the synthetic commuter flows between departments against the census
+origin-destination flows, for work and education, for the research paper.
+
+Synthetic flows come from populations generated at a sampling rate of 5 % and are
+scaled up accordingly. Census work flows are scaled by the HTS correction factor of the
+home department (see `analysis.reference.hts.commute_flow`), education flows by a
+fixed factor of 0.7.
+
+Output: nothing is returned. Writes to the stage cache folder:
+- `commute_flows.pdf`: bars of the 12 largest flows (by scaled census flow), census
+  (raw and scaled) and synthetic (mean and min-max range);
+- `commute_scatter.pdf`: synthetic against scaled census flows, in log scale, with a
+  20 % error band;
+- `commute_flow_boxplot.pdf`: relative error of the synthetic flows in %, with its
+  minimum, maximum and mean.
+"""
+
 import pandas as pd
 import numpy as np
 

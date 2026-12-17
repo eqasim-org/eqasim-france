@@ -1,3 +1,13 @@
+"""
+Computes the distance between the centroids of every pair of municipalities of the
+study area.
+
+Output: a DataFrame of distances, one row per ordered pair of municipalities
+(including each municipality with itself), with columns `origin_id`,
+`destination_id` and `centroid_distance` (in the units of the coordinate reference
+system, metres with the default EPSG:2154).
+"""
+
 import pandas as pd
 
 def configure(context):

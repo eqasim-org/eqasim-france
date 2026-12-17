@@ -1,3 +1,20 @@
+"""
+Computes the weighted HTS commuter flows between departments, for work and education,
+together with correction factors for the persons who do not commute.
+
+The home department of a person is the origin of their first trip leaving home, the
+work (or education) department is the destination of their first trip to work (or
+education). The correction factor of a home department is the weighted number of
+persons with such a commute divided by the weighted number of employed (or studying)
+persons living there.
+
+Output: a tuple of two dicts, each with keys `work` and `education`:
+- the flows: DataFrames with columns `home`, `work` (or `education`) and `weight`, one
+  row per pair of departments;
+- the corrections: DataFrames with columns `home` and `factor`, one row per home
+  department.
+"""
+
 import pandas as pd
 import numpy as np
 

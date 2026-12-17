@@ -1,6 +1,10 @@
 """
-The goal of this stage is to output attractors for the force model. In the simplest case, we
-assign a weight of 1.0 to every activity location.
+Provides the attractors of the force model used to locate the secondary
+activities: in this simplest case, every secondary location of type `shop`,
+`leisure` or `other`, with a weight of 1.
+
+Output: a GeoDataFrame with one row per attractor, with columns
+`activity_type`, `geometry` and `weight`.
 """
 
 def configure(context):

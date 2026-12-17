@@ -1,3 +1,17 @@
+"""
+Computes the commuter flows between departments, for work and education, over several
+synthetic populations generated with different random seeds.
+
+In each of the `acquisition_sample_size` populations, persons are counted per pair of
+home department and work (or education) department. Counts are not scaled by the
+sampling rate.
+
+Output: a dict with keys `work` and `education`. Each value is a DataFrame with one row
+per pair of departments, columns `home` and `work` (or `education`), and statistics of
+the count over the populations: `mean`, `median`, `min`, `max`, `q5`, `q10`, `q90` and
+`q95`.
+"""
+
 import pandas as pd
 import numpy as np
 

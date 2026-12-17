@@ -1,9 +1,18 @@
+"""
+Computes new census household weights that match the population projection of
+another year, by iterative proportional updating (IPU).
+
+The targets are the projected numbers of persons by sex, age class and
+département. The household weights are scaled iteratively until all scaling
+factors differ from 1 by less than 0.001; the stage fails if this is not reached
+within 100 iterations.
+
+Output: a DataFrame with one row per census household, with columns
+`household_id` and `weight` (projected household weight).
+"""
+
 import pandas as pd
 import numpy as np
-
-"""
-This stage reweights the census data set according to the projection data for a different year.
-"""
 
 def configure(context):
     context.stage("data.census.cleaned")

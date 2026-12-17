@@ -1,3 +1,16 @@
+"""
+Assigns a home location to each synthetic household, among the candidate home
+locations of its IRIS.
+
+Within each IRIS, the locations are drawn at random in proportion to their
+`weight`. With `use_housing_type`, the households living in single, double or
+collective housing according to the census are then assigned, when possible,
+to locations with 1, 2, or 3 or more housing units.
+
+Output: a GeoDataFrame with one row per household, with columns `household_id`,
+`commune_id`, `location_id` and `geometry` (home location point).
+"""
+
 import data.spatial.utils as spatial_utils
 import numpy as np
 import pandas as pd

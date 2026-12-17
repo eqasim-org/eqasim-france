@@ -1,3 +1,57 @@
+"""
+Writes the synthetic population to the output folder: persons, households,
+activities, trips and vehicles, as tables and as spatial files.
+
+Each file is written in the formats listed in `output_formats`: `csv`
+(semicolon-separated) and `parquet` for the tables, `gpkg` and `geoparquet` for
+the spatial files. With `output_location_ids`, the activities, households and
+homes files also have a `location_id` column, and the commutes files
+`home_location_id` and `work_location_id`. The GeoPackage
+metadata (change date, bounds) are normalized, so that the files are identical
+between runs.
+
+Output files, written to `output_path` with the `output_prefix` prefix:
+
+- `persons.csv` / `persons.parquet`: one row per person, with columns
+  `person_id`, `household_id`, `age`, `employed`, `studies`, `sex`,
+  `socioprofessional_class`, `professional_activity`, `has_driving_license`,
+  `has_pt_subscription`, `census_person_id`, `hts_person_id`, the
+  `extra_enriched_attributes` and the person-level `census_attributes`;
+- `households.csv` / `households.parquet`: one row per household, with columns
+  `household_id`, `car_availability`, `bike_availability`, `use_motorcycle`,
+  `number_of_cars`, `number_of_motorcycles`, `number_of_vehicles`,
+  `number_of_bikes`, `income` (monthly household income),
+  `census_household_id`, `housing_type` (with `use_housing_type`), the
+  household-level `census_attributes`, and the zone of the home (`iris_id`,
+  `commune_id`, `departement_id` and `region_id`);
+- `activities.csv` / `activities.parquet`: one row per activity, with columns
+  `person_id`, `household_id`, `activity_index`, `iris_id`, `commune_id`,
+  `departement_id`, `region_id`, `preceding_trip_index` and
+  `following_trip_index` (-1 when there is none), `purpose`, `start_time`,
+  `end_time`, `is_first` and `is_last`;
+- `trips.csv` / `trips.parquet`: one row per trip, with columns `person_id`,
+  `trip_index`, `preceding_activity_index`, `following_activity_index`,
+  `departure_time`, `arrival_time`, `preceding_purpose`, `following_purpose`,
+  `is_first` and `is_last`; with `mode_choice`, the trips are merged with the
+  trips of the MATSim mode choice, which adds `mode` among other columns;
+- `vehicle_types.csv` / `vehicle_types.parquet` and `vehicles.csv` /
+  `vehicles.parquet`: the vehicle types and the vehicles of
+  `synthesis.vehicles.vehicles`;
+- `activities.gpkg` / `activities.geoparquet`: the activities, with their
+  location as point geometry;
+- `homes.gpkg` / `homes.geoparquet`: one point per household, with columns
+  `household_id`, `iris_id`, `commune_id`, `departement_id`, `region_id` and
+  `geometry`;
+- `commutes.gpkg` / `commutes.geoparquet`: one line from home to work per
+  person with a home and a work activity, with column `person_id` (and
+  `home_location_id` and `work_location_id` with `output_location_ids`);
+- `trips.gpkg` / `trips.geoparquet`: the trips, with a line geometry from the
+  preceding to the following activity location;
+- `legs.csv` and `pt_legs.csv`, only with `mode_choice`: the legs and the public
+  transport legs of the MATSim mode choice, copied (and decompressed if
+  needed).
+"""
+
 import shutil
 import geopandas as gpd
 import pandas as pd

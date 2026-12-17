@@ -1,9 +1,15 @@
+"""
+Replaces the census weights with the projected weights of
+`synthesis.population.projection.ipu`, to generate the population of the
+projection year.
+
+Output: a DataFrame with the same rows and columns as `data.census.filtered`
+(one row per census person), with the household `weight` replaced by the
+projected one.
+"""
+
 import pandas as pd
 import numpy as np
-
-"""
-This stage reweights the census data set according to the projection data for a different year.
-"""
 
 def configure(context):
     context.stage("data.census.filtered")

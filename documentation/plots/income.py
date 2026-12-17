@@ -1,3 +1,15 @@
+"""
+Plots the imputation of the municipality incomes and the household income
+distributions, for the research paper.
+
+Output: nothing is returned. Writes to the stage cache folder:
+- `income_imputation.pdf`: imputed against reference median income of the
+  municipalities whose Filosofi distribution is imputed (crosses for the missing ones);
+- `income_distributions.pdf`: cumulative distributions of the household income from
+  the ENTD, the EGT, the regional Filosofi deciles and the synthetic populations (mean
+  and min-max range, sampling rate of 5 %).
+"""
+
 import numpy as np
 import pandas as pd
 

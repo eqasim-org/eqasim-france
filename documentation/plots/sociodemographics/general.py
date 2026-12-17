@@ -1,3 +1,19 @@
+"""
+Plots the number of persons and of households per attribute value, synthetic against
+census and HTS, for the research paper.
+
+Each attribute is compared with the census when it exists there, otherwise with the
+HTS, rescaled to the census total. Synthetic values are the mean and min-max range over
+the populations of `analysis.synthesis.sociodemographics.general`, scaled up from a
+sampling rate of 5 %.
+
+Output: nothing is returned. Writes to the stage cache folder:
+- `person.pdf`: age class, sex, employment, studies, driving license, public transport
+  subscription and socioprofessional class;
+- `household.pdf`: household size class, number of vehicles class and number of
+  bicycles class.
+"""
+
 import numpy as np
 import pandas as pd
 

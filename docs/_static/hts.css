@@ -1,0 +1,29 @@
+/* Choice of the household travel survey on the pages of the outputs (hts.js) */
+.eqasim-hidden,
+.eqasim-case-hidden {
+  display: none !important;
+}
+
+.eqasim-hts-select {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: 24px;
+  padding: 6px 0;
+  background: #fcfcfc;
+  border-bottom: 1px solid #e1e4e5;
+}
+
+.eqasim-hts-select select {
+  margin-left: 4px;
+}
+
+/* Item of a lineage that a "see above" links to: below the list of the surveys, which
+   stays at the top of the page, and highlighted */
+.eqasim-anchor {
+  scroll-margin-top: 48px;
+}
+
+li:has(> p > .eqasim-anchor:target) > p {
+  background: #fff3c4;
+}

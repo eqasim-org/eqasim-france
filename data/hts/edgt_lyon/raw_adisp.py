@@ -1,14 +1,30 @@
+"""
+Loads the raw data of the Lyon household travel survey (EDGT 2015), in the
+version used with `edgt_lyon_source: adisp`.
+
+The households, persons and trips are read from the `lyon_2015_std_*` CSV files in
+the `edgt_lyon_2015` folder of `data_path`; for each table, the `faf` and `tel`
+files are concatenated. The survey zones are read from the MapInfo file
+`EDGT_AML2015_ZF_GT.TAB`.
+
+Output: a tuple of four elements:
+
+- households (DataFrame): `ECH`, `ZFM`, `M6`, `M21`, `M14`, `COE0`;
+- persons (DataFrame): `ECH`, `PER`, `ZFP`, `PENQ`, `P2`, `P4`, `P9`, `P7`,
+  `P12`, `PCSC`, `COEP`, `COE1`;
+- trips (DataFrame): `ECH`, `PER`, `NDEP`, `ZFD`, `D2A`, `D5A`, `D3`, `D7`, `D4`,
+  `D8`, `MODP`, `D11`, `D12`;
+- zones (GeoDataFrame): all the columns of the zone file, of which `ZF__2015`
+  and `DepCom` are used later.
+"""
+
+# Adapted from the first implementation by Valentin Le Bescond (IFSTTAR Nantes).
+
 from pandas.core.frame import DataFrame
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 import os
-
-"""
-This stage loads the raw data of the specified HTS (EDGT Lyon).
-
-Adapted from the first implementation by Valentin Le Besond (IFSTTAR Nantes)
-"""
 
 def configure(context):
     context.config("data_path")

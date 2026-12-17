@@ -1,3 +1,21 @@
+"""
+Computes, for each mode, the distributions of the HTS trip distances by travel
+time class, used to locate the secondary activities.
+
+Trips between two primary activities (home, work, education) are excluded. For
+each mode, the travel times are split into classes of about 200 trips, and the
+weighted distribution of the distances (Euclidean, or else routed) is computed
+for each class.
+
+Output: a dict with one entry per mode, each a dict with:
+
+- `bounds`: array of the upper bounds of the travel time classes (the last one
+  is infinite);
+- `distributions`: list with one dict per class, with the sorted distance
+  `values`, their `weights` (HTS person weights) and their cumulative
+  distribution `cdf`.
+"""
+
 import numpy as np
 import pandas as pd
 

@@ -1,11 +1,18 @@
+"""
+Adds the coordinates of the geolocation file to the cleaned SIRENE establishments.
+
+Establishments are matched by SIRET number, and those without coordinates are
+dropped. The points are converted from the coordinate reference system of each
+record to `crs`.
+
+Output: a GeoDataFrame of establishments, one row per establishment, with a
+two-level index (`epsg`, the EPSG code of the original coordinates, then `siret`)
+and columns `commune_id`, `minimum_employees`, `maximum_employees`, `ape`,
+`law_status`, `x`, `y` (not reprojected) and `geometry` (point in `crs`).
+"""
+
 import geopandas as gpd
 
-"""
-This stage matches the SIRENE enterprise database with INSEE geolocalized auto detected file
-
-Should we consider using location accuracy variable to optimize process?
-
-"""
 def configure(context):
     context.stage("data.sirene.cleaned")
     context.stage("data.sirene.raw_geoloc")

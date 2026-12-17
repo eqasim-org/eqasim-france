@@ -1,3 +1,14 @@
+"""
+Runs the MATSim simulation of the cut scenario.
+
+eqasim-java's `RunSimulation` runs `<cutter.name>_config.xml` in the folder
+`<cutter.name>` of `output_path`, with experienced plans written.
+
+Output: nothing is returned. MATSim writes its results to the folder
+`simulation_output` of the cut scenario folder (including
+`output_events.xml.gz`).
+"""
+
 import os
 import matsim.runtime.eqasim as eqasim
 from synpp import ConfigurationContext, ExecuteContext

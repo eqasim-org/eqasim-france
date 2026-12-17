@@ -1,3 +1,21 @@
+"""
+Selects the education locations that can be assigned to persons, from the BPE
+or, when `education_location_source` is `addresses`, from the external education
+file, completed with the BPE locations of the education types absent from it.
+
+Municipalities without education location get a fake location at their
+centroid, so that every person can be assigned one. With
+`education_location_source` set to `bpe`, this is checked for all education
+types together (fake type `C0`); otherwise it is checked for each of the types
+`C1`, `C2`, `C3` and for the higher types (fake type `C4`). The
+`education_type` is truncated to its first two characters (e.g. `C1`).
+
+Output: a GeoDataFrame of education locations, one row per location, with
+columns `location_id` (`edu_` followed by a number), `education_type`,
+`commune_id`, `weight`, `fake` (true for the generated centroid locations) and
+`geometry`.
+"""
+
 import shapely.geometry as geo
 import numpy as np
 import pandas as pd

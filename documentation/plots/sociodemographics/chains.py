@@ -1,3 +1,14 @@
+"""
+Plots the most frequent activity chains of the persons aged 18 to 40, synthetic
+against HTS, for the research paper.
+
+For men and for women, the 10 chains with the highest HTS weight are shown, with the
+synthetic mean (scaled up from a sampling rate of 5 %) and its min-max range over the
+populations of `analysis.synthesis.sociodemographics.chains`.
+
+Output: nothing is returned. Writes `activity_chains.pdf` to the stage cache folder.
+"""
+
 import numpy as np
 import pandas as pd
 

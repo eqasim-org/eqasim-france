@@ -1,3 +1,19 @@
+"""
+Cuts the MATSim scenario of the output folder to the area of
+`data.cutter.geometry`, with eqasim-java's scenario cutter.
+
+The area is saved as the shapefile `<cutter.name>.shp` in the stage cache
+directory and passed to `RunScenarioCutter`. If `cutter.after_full_simulation`
+is enabled, the full simulation runs first and its output plans
+(`simulation_output/output_plans.xml.gz`) are the plans that get cut.
+
+Output: nothing is returned. The cut scenario is written by eqasim-java to the
+folder `<cutter.name>` of `output_path`, as the files `config.xml`,
+`population.xml.gz`, `facilities.xml.gz`, `network.xml.gz`, `households.xml.gz`,
+`transit_schedule.xml.gz`, `transit_vehicles.xml.gz` and `vehicles.xml.gz`, each
+prefixed by `<cutter.name>_`.
+"""
+
 import os
 import matsim.runtime.eqasim as eqasim
 import geopandas as gpd

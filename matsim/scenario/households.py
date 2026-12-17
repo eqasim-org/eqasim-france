@@ -1,3 +1,13 @@
+"""
+Writes the MATSim households file from the enriched synthetic population.
+
+Each household lists its members and has the attributes `carAvailability`,
+`bikeAvailability`, `household_income` and `censusId` (the census household
+identifier).
+
+Output: the file name `households.xml.gz`, written in the stage cache directory.
+"""
+
 import io, gzip
 
 import numpy as np

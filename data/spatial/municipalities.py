@@ -1,11 +1,15 @@
+"""
+Builds the municipalities of the study area by merging the contours of their IRIS.
+
+Output: a GeoDataFrame of municipalities, one row per municipality, with columns
+`commune_id`, `geometry`, `departement_id`, `region_id` and `has_iris` (false when
+the municipality is not divided into IRIS, its only IRIS code ending with `0000`).
+"""
+
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 import os
-
-"""
-Provides the municipality zoning system.
-"""
 
 def configure(context):
     context.stage("data.spatial.iris")

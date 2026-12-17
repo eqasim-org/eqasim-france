@@ -1,3 +1,30 @@
+"""
+Assigns locations to the secondary activities (activities other than home,
+work and education) of the synthetic persons.
+
+For each chain of secondary activities, between known locations (home, work,
+education) or not, distances are drawn from the HTS distributions for the mode
+and travel time of each trip. The distance distributions are first adjusted by
+mode for calibration (longer distances for `pt` and `car_passenger`, shorter
+for `walk`). The chain is then placed in space with a gravity model, or with
+the force model when `secondary_activities.chain_solver` is `force_model`, and
+each point is moved to the nearest secondary location of its purpose (any
+location for `other`, a location of a type drawn from
+`escort_locations_activities` with `escort_locations_weights` for `escort`).
+This is repeated, at most 20 times (fewer if
+`secondary_activities.maximum_iterations` is lower), until the distances match
+the sampled ones within a tolerance depending on the mode, and the best
+solution is kept.
+
+Output: a tuple with:
+
+- a GeoDataFrame of secondary activity locations, one row per activity, with
+  columns `person_id`, `activity_index`, `location_id` and `geometry`;
+- a DataFrame with one row per chain, with columns `valid` (true when the
+  tolerance is met), `size` (number of activities), `assignment_iterations`,
+  `relaxation_iterations` and `person_id`.
+"""
+
 import numpy as np
 import pandas as pd
 import multiprocessing as mp
